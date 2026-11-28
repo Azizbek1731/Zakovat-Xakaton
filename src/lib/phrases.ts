@@ -19,6 +19,7 @@ export const COMM_CARDS: CommCard[] = [
 ];
 
 export const FEEDBACK = {
+  greeting: "Assalomu alaykum, Karim aka! Bugun oʻzingizni qanday his qilyapsiz?",
   askNaming: "Rasmga qarang. Bu nima? Ayting.",
   askRepeat: "Diqqat bilan tinglang va takrorlang.",
   correct: "Barakalla! Juda yaxshi.",

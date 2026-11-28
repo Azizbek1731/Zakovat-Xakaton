@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Python speech service (its virtualenv ships third-party JS).
+    "speech-service/**",
   ]),
 ]);
 

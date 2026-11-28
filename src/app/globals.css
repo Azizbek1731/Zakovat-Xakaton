@@ -1,55 +1,78 @@
 @import "tailwindcss";
 
-/* NeuroAI design tokens: calm clinical teal, a warm coral reserved for the
-   microphone, and three verdict tones. Light by default, dark via system. */
+/* NeuroAI design tokens. Dashboard look: white cards on a cool grey canvas,
+   a pink→violet brand gradient, and four deep gradients for KPI tiles
+   (stops chosen so white text keeps ≥ 4:1 contrast). */
 :root {
-  --bg: #f4f7f7;
+  --bg: #f4f5fa;
   --surface: #ffffff;
-  --surface-2: #edf3f3;
-  --border: #d9e3e3;
-  --text: #0f1f22;
-  --muted: #56686b;
-  --primary: #0b6e6e;
-  --primary-strong: #075353;
-  --primary-soft: #dcefee;
+  --surface-2: #f3f4f9;
+  --border: #e7e8f0;
+  --text: #2b2f3f;
+  --muted: #6b7083;
+  --primary: #c2297a;
+  --primary-strong: #a51f66;
+  --primary-soft: #fde8f1;
   --on-primary: #ffffff;
-  --accent: #e0532a;
-  --accent-soft: #fde6dd;
-  --good: #157a3c;
-  --good-soft: #dcf5e4;
-  --warn: #a85b06;
-  --warn-soft: #fdf0cf;
-  --bad: #b8173c;
-  --bad-soft: #fde2e7;
-  /* Chart line: validated with the dataviz palette checks (light surface). */
-  --chart-1: #0d9488;
-  --chart-grid: #e3eaea;
-  --shadow: 0 1px 2px rgb(15 31 34 / 0.06), 0 8px 24px -12px rgb(15 31 34 / 0.18);
+  --violet: #7b52d3;
+  --violet-soft: #efe9fc;
+  --sky: #1f7fd6;
+  --sky-soft: #e3f0fc;
+  --amber: #c7471f;
+  --amber-soft: #fdeadf;
+  --accent: #e0457f;
+  --accent-soft: #fde8f1;
+  --good: #14855a;
+  --good-soft: #def5ea;
+  --warn: #b5630b;
+  --warn-soft: #fdf0dc;
+  --bad: #d42d55;
+  --bad-soft: #fde4ea;
+  --ink: #2f3349;
+  --on-ink: #ffffff;
+  --chart-1: #e2468a;
+  --chart-2: #7b52d3;
+  --chart-grid: #eceef5;
+  --grad-brand: linear-gradient(135deg, #e0457f 0%, #8a4fdc 100%);
+  --grad-pink: linear-gradient(135deg, #e0457f 0%, #b8329f 100%);
+  --grad-violet: linear-gradient(135deg, #8a4fdc 0%, #5b4bd8 100%);
+  --grad-sky: linear-gradient(135deg, #1f7fd6 0%, #3b62dc 100%);
+  --grad-amber: linear-gradient(135deg, #d9661a 0%, #c7471f 100%);
+  --shadow: 0 1px 2px rgb(43 47 63 / 0.04), 0 10px 30px -18px rgb(43 47 63 / 0.22);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0a1213;
-    --surface: #101b1d;
-    --surface-2: #152427;
-    --border: #233739;
-    --text: #e4efef;
-    --muted: #93a8aa;
-    --primary: #45bdb2;
-    --primary-strong: #74d3ca;
-    --primary-soft: #12302f;
-    --on-primary: #04201f;
-    --accent: #ff7a52;
-    --accent-soft: #3a1b12;
-    --good: #4cd486;
-    --good-soft: #0e2a1a;
-    --warn: #f5b942;
-    --warn-soft: #2d230d;
-    --bad: #fb7a93;
-    --bad-soft: #36131c;
-    --chart-1: #2fa89e;
-    --chart-grid: #1e3032;
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+    --bg: #11121a;
+    --surface: #1a1b26;
+    --surface-2: #222433;
+    --border: #2c2e40;
+    --text: #e8e9f3;
+    --muted: #a1a5bd;
+    --primary: #f17bb0;
+    --primary-strong: #f6a0c6;
+    --primary-soft: #3a1d2c;
+    --on-primary: #ffffff;
+    --violet: #b39af0;
+    --violet-soft: #2a2242;
+    --sky: #7ab8f2;
+    --sky-soft: #172a40;
+    --amber: #f29a6b;
+    --amber-soft: #3a2218;
+    --accent: #f06aa6;
+    --accent-soft: #3a1d2c;
+    --good: #4cd49a;
+    --good-soft: #10291f;
+    --warn: #f5b553;
+    --warn-soft: #2e230f;
+    --bad: #fb7a96;
+    --bad-soft: #36141e;
+    --ink: #2a2c3d;
+    --on-ink: #e8e9f3;
+    --chart-1: #e55597;
+    --chart-2: #9b7ae6;
+    --chart-grid: #26283a;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 30px -18px rgb(0 0 0 / 0.7);
   }
 }
 
@@ -64,6 +87,12 @@
   --color-primary-strong: var(--primary-strong);
   --color-primary-soft: var(--primary-soft);
   --color-on-primary: var(--on-primary);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --color-sky: var(--sky);
+  --color-sky-soft: var(--sky-soft);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-good: var(--good);
@@ -72,12 +101,36 @@
   --color-warn-soft: var(--warn-soft);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
   --font-sans: var(--font-inter);
   --shadow-card: var(--shadow);
 }
 
+@utility bg-grad-brand {
+  background-image: var(--grad-brand);
+}
+@utility bg-grad-pink {
+  background-image: var(--grad-pink);
+}
+@utility bg-grad-violet {
+  background-image: var(--grad-violet);
+}
+@utility bg-grad-sky {
+  background-image: var(--grad-sky);
+}
+@utility bg-grad-amber {
+  background-image: var(--grad-amber);
+}
+@utility text-grad-brand {
+  background-image: var(--grad-brand);
+  background-clip: text;
+  color: transparent;
+}
+
 html {
   color-scheme: light dark;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -88,11 +141,14 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid var(--primary);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {

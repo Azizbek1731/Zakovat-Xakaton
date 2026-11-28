@@ -1,70 +1,81 @@
 # NeuroAI
 
-Insultdan keyingi afaziyali bemorlar uchun oʻzbek tilidagi ovozli mashq hamrohi. Zakovat Hackaton 2026, 1-yoʻnalish (Sogʻliq va farovonlik).
+Insultdan keyingi afaziyali bemorlar uchun oʻzbek tilidagi AI reabilitatsiya hamrohi. Zakovat Hackaton 2026, 1-yoʻnalish (Sogʻliq va farovonlik).
 
-Bemor rasmga qarab soʻzni aytadi yoki iborani takrorlaydi. AI aytilganni matnga oʻgirib, maqsadli soʻz bilan solishtiradi va ball beradi. Oila bahoni tasdiqlaydi yoki tuzatadi, vrach esa qabullar orasidagi natijani grafikda koʻradi.
+Bemor rasmga qarab soʻzni aytadi yoki iborani takrorlaydi. AI aytilganni matnga oʻgirib, maqsadli soʻz bilan solishtiradi va ball beradi. Oila bahoni tasdiqlaydi yoki tuzatadi, vrach esa qabullar orasidagi natijani grafikda koʻradi. AI hamroh (GPT) bemor bilan qisqa va sodda gaplashadi, javoblarini **Navoiy TTS** oʻzbek tilida oʻqib beradi.
 
-| Sahifa | Kim uchun | Nima bor |
-|---|---|---|
-| `/bemor` | Bemor | Mashq (tinglash → aytish → ball) va muloqot kartalari |
-| `/oila` | Oila aʼzosi | Bugungi urinishlar, AI bahosini tasdiqlash, muloqot maslahatlari |
-| `/vrach` | Vrach, logoped | 14 kunlik grafik, rioya, AI va oila mosligi, ogohlantirishlar |
+| Sahifa | Nima bor |
+|---|---|
+| `/` | Landing page |
+| `/panel` | Boshqaruv paneli: grafik, natijalar taqsimoti, KPI kartalar, faollik, jurnal, AI xulosa |
+| `/bemor` | Mashq: tinglash → aytish → ball |
+| `/kartalar` | Muloqot kartalari: bosilganda ibora ovoz chiqarib aytiladi |
+| `/hamroh` | AI hamroh: GPT matn yozadi, Navoiy oʻqiydi; xavfli belgida 103 ogohlantirishi |
+| `/oila` | Bugungi urinishlar, AI bahosini tasdiqlash, AI xulosa, muloqot maslahatlari |
+| `/vrach` | 14 kunlik dinamika, rioya, AI–oila mosligi, ogohlantirishlar, vrach uchun AI xulosa |
 
 ## Ishga tushirish
 
-Node.js 20 yoki undan yangi versiya kerak.
+Node.js 20+ kerak.
 
 ```bash
 npm install
-cp .env.example .env.local
+cp .env.example .env.local   # OPENAI_API_KEY ni kiriting
 npm run dev
 ```
 
-Sayt http://localhost:3000 da ochiladi. Postgres oʻrnatish shart emas: `DATABASE_URL` boʻsh boʻlsa, loyiha ichidagi PGlite (Node.js ichida ishlaydigan Postgres) `.data/` papkasida ishlaydi. Birinchi soʻrovda jadvallar va namuna maʼlumotlar avtomatik yaratiladi.
+http://localhost:3000. Postgres oʻrnatish shart emas: `DATABASE_URL` boʻsh boʻlsa, loyiha ichidagi PGlite (Node.js ichida ishlaydigan Postgres) `.data/` papkasida ishlaydi. Jadvallar va namuna maʼlumotlar birinchi soʻrovda yaratiladi.
 
-API kalitlarisiz ham sayt ishlaydi: ovozni tanish oʻchiq boʻlsa, natijani oila qoʻlda belgilaydi.
+Kalitlarsiz ham sayt ishlaydi: ovozni tanish oʻchiq boʻlsa, natijani oila qoʻlda belgilaydi. Yuqori oʻng burchakdagi «Ovoz / Tanish / GPT» belgilari qaysi xizmat ulanganini koʻrsatadi.
 
-### API kalitlari (`.env.local`)
+### Navoiy ovozi (speech-service)
 
-| Oʻzgaruvchi | Nima uchun | Qayerdan olinadi |
-|---|---|---|
-| `GEMINI_API_KEY` | Ovozni matnga oʻgirish (asosiy) | aistudio.google.com |
-| `AISHA_API_KEY` | Oʻzbekcha ovoz sintezi va zaxira STT | voicelab.uz |
-| `DATABASE_URL` | Production bazasi | neon.tech |
+Navoiy TTS — ochiq oʻzbek ovoz modeli (CosyVoice2 asosida). U `speech-service/` dagi Python servisda, kompyuterning oʻzida ishlaydi. Oʻrnatish va ishga tushirish: `speech-service/README.md`.
+
+Servis ishlab turganda barcha doimiy iboralarni (mashqlar, kartalar, javoblar) oldindan ovozga aylantirib qoʻying:
+
+```bash
+npm run tts:pregen
+```
+
+Fayllar `public/audio/tts/` ga yoziladi va sayt ularni darhol ijro etadi. Shu tufayli Vercel'dagi saytda ham, servis ishlamasa ham, bu iboralar Navoiy ovozida eshitiladi. AI yozgan dinamik matnlar uchun servis ishlab turishi kerak.
+
+### Kalitlar (`.env.local`)
+
+| Oʻzgaruvchi | Nima uchun |
+|---|---|
+| `OPENAI_API_KEY` | Hamroh javoblari, AI xulosalar (GPT) va ovozni matnga oʻgirish (`gpt-transcribe`) |
+| `SPEECH_SERVICE_URL` | Navoiy servisi manzili (standart: `http://127.0.0.1:8008`) |
+| `GEMINI_API_KEY` | Ixtiyoriy: nutqni tanish uchun Gemini (oʻrnatilsa OpenAI oʻrniga ishlatiladi) |
+| `AISHA_API_KEY` | Ixtiyoriy: Aisha TTS/STT zaxirasi |
+| `DATABASE_URL` | Production bazasi (Neon) |
 
 `.env.local` hech qachon commit qilinmaydi.
 
 ## Texnologiyalar
 
-- **Next.js 16** (App Router, Cache Components), **TypeScript**, **Tailwind CSS 4**
-- **PostgreSQL**: lokalda PGlite, productionda Neon; **Drizzle ORM** va SQL migratsiyalar (`drizzle/`)
-- **Ovoz**: brauzerda yozib, 16 kHz WAV'ga oʻgirish → Gemini yoki Aisha STT → ball; javob ovozi Aisha TTS (Gulnoza, sekinlashtirilgan)
-- **Recharts**: vrach panelidagi grafik
+- **Next.js 16** (App Router, Cache Components), **TypeScript**, **Tailwind CSS 4**, **Recharts**
+- **PostgreSQL**: lokalda PGlite, productionda Neon; **Drizzle ORM** va SQL migratsiyalar
+- **Ovoz**: brauzerda yozish → 16 kHz WAV → STT (Gemini / OpenAI / Aisha) → ball; **Navoiy TTS** (lokal servis) yoki Aisha
+- **Matn**: OpenAI Responses API (`gpt-5.4-mini`)
 
 ## Ball qanday hisoblanadi
 
 Afaziyali nutqni har qanday STT xato taniydi, shuning uchun erkin tanishga tayanilmaydi. Mashqda kutilgan soʻz oldindan maʼlum: STT natijasi shu soʻzga harf boʻyicha qanchalik yaqinligi (Levenshtein) va iboralarda soʻzlar qamrovi boʻyicha 0–100 ball olinadi. 85 dan yuqori — «toʻgʻri», 50–84 — «qisman». Maqsadli soʻz STT modeliga **berilmaydi**, aks holda model toʻgʻri javobni «eshitib» qoʻyadi. Yakuniy bahoni oila tasdiqlaydi. Kod: `src/lib/scoring.ts`.
 
+## Xavfsizlik
+
+- Hamroh tashxis qoʻymaydi, dori maslahat bermaydi. Insult belgilari, yiqilish yoki oʻziga zarar haqida yozilsa, GPT'ga yuborilmasdan darhol 103 ogohlantirishi chiqadi (`src/lib/ai/companion.ts`).
+- TTS endpointi faqat maʼlum iboralarni yoki serverimiz imzolagan AI matnini ovozlashtiradi, shuning uchun ochiq demo bepul ovoz API'siga aylanmaydi.
+
 ## Deploy (Vercel + Neon)
 
-1. neon.tech da bepul Postgres yarating va connection string'ni oling.
-2. Vercel'da repoyni import qiling va `DATABASE_URL`, `GEMINI_API_KEY`, `AISHA_API_KEY` ni kiriting.
-3. Deploy. Migratsiya va namuna maʼlumotlar birinchi soʻrovda yaratiladi.
+1. neon.tech da bepul Postgres yarating.
+2. Vercel'da repoyni import qiling, `DATABASE_URL` va `OPENAI_API_KEY` ni kiriting.
+3. Deploy. Navoiy servisi Vercel'da ishlamaydi: doimiy iboralar oldindan yaratilgan fayllardan eshitiladi.
 
 ## Halollik uchun eslatmalar
 
-- Vrach panelidagi 12 kunlik tarix — **namuna maʼlumot** (`is_sample = true`), haqiqiy bemor emas. Sahifada «Namuna maʼlumotlar bilan» belgisi koʻrinadi.
-- Kod Claude Code (Anthropic) yordamida yozilgan. Mahsulot ichida Google Gemini (STT) va Aisha (TTS, STT) ishlatiladi. MVP pasportida shunday koʻrsatilsin.
-- Tashxis qoʻymaydi va davolashni oʻzgartirmaydi.
-
-## Loyiha tuzilishi
-
-```
-src/
-  app/            sahifalar (bemor, oila, vrach) va API (stt, tts, attempts)
-  components/     UI va sahifa komponentlari
-  db/             sxema, ulanish, namuna maʼlumotlar
-  lib/            ball hisoblash, ovoz (STT/TTS), soʻrovlar
-drizzle/          SQL migratsiyalar
-intervyu/         dala intervyulari qoʻllanmasi
-```
+- Paneldagi 12 kunlik tarix — **namuna maʼlumot** (`is_sample = true`). Sahifada «Namuna maʼlumotlar bilan» belgisi bor.
+- Kod Claude Code (Anthropic) yordamida yozilgan. Mahsulot ichida OpenAI GPT va gpt-transcribe, Navoiy TTS (aisha-org, Apache-2.0), ixtiyoriy Gemini va Aisha ishlatiladi. MVP pasportida shunday koʻrsatilsin.
+- Navoiy uchun namuna ovoz (reference) faqat egasining roziligi bilan ishlatiladi.

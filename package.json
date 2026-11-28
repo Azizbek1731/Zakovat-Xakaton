@@ -9,7 +9,9 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:reset": "node -e \"require('fs').rmSync('.data',{recursive:true,force:true})\""
+    "db:reset": "node -e \"require('fs').rmSync('.data',{recursive:true,force:true})\"",
+    "tts:pregen": "tsx scripts/pregen-tts.mts",
+    "speech:start": "bash speech-service/start.sh"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",
@@ -19,6 +21,7 @@
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.83.0",
     "next": "16.4.6",
+    "openai": "^7.65.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "recharts": "^3.11.2",

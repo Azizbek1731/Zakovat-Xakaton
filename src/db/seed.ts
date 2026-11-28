@@ -60,7 +60,7 @@ function buildSampleAttempts(now: Date) {
     const perDay = 4 + Math.floor(rand() * 4);
     for (let i = 0; i < perDay; i++) {
       const exercise = EXERCISES[Math.floor(rand() * EXERCISES.length)];
-      const base = 42 + progress * 34 - exercise.difficulty * 4;
+      const base = 40 + progress * 46 - exercise.difficulty * 3;
       const score = Math.max(5, Math.min(100, Math.round(base + (rand() - 0.5) * 30)));
       const aiVerdict = verdictFromScore(score);
       // The family reviews most attempts and sometimes disagrees with the AI,

@@ -1,22 +1,27 @@
 import { GoogleGenAI } from "@google/genai";
+import { toFile } from "openai";
+import { getOpenAI } from "@/lib/ai/openai";
 
-export type SttProvider = "gemini" | "aisha";
+export type SttProvider = "gemini" | "openai" | "aisha";
+
+const CONFIGURED: Record<SttProvider, () => boolean> = {
+  gemini: () => Boolean(process.env.GEMINI_API_KEY),
+  openai: () => Boolean(process.env.OPENAI_API_KEY),
+  aisha: () => Boolean(process.env.AISHA_API_KEY),
+};
 
 /**
  * Which speech-to-text engine to use. STT_PROVIDER picks one explicitly;
- * otherwise Gemini is preferred because it scored best on conversational
- * Uzbek in the uzbek-stt-bench comparison, with Aisha as the local fallback.
+ * otherwise Gemini (best on conversational Uzbek in uzbek-stt-bench), then
+ * OpenAI gpt-transcribe, then Aisha.
  */
 export function getSttProvider(): SttProvider | null {
-  const preferred = process.env.STT_PROVIDER;
-  if (preferred === "aisha" && process.env.AISHA_API_KEY) return "aisha";
-  if (preferred === "gemini" && process.env.GEMINI_API_KEY) return "gemini";
-  if (process.env.GEMINI_API_KEY) return "gemini";
-  if (process.env.AISHA_API_KEY) return "aisha";
-  return null;
+  const preferred = process.env.STT_PROVIDER as SttProvider | undefined;
+  if (preferred && CONFIGURED[preferred]?.()) return preferred;
+  return (["gemini", "openai", "aisha"] as const).find((p) => CONFIGURED[p]()) ?? null;
 }
 
-// The target word is deliberately NOT given to the model: with it, the model
+// The target word is deliberately NOT given to any engine: with it, the model
 // tends to "hear" the right answer and the exercise score becomes meaningless.
 const GEMINI_PROMPT = `Transcribe this short Uzbek audio clip verbatim in Uzbek Latin script.
 The speaker is recovering from a stroke and may have a speech impairment.
@@ -42,6 +47,19 @@ async function transcribeWithGemini(wav: ArrayBuffer): Promise<string> {
   return (response.text ?? "").trim();
 }
 
+async function transcribeWithOpenAI(wav: ArrayBuffer): Promise<string> {
+  const file = await toFile(Buffer.from(wav), "attempt.wav", { type: "audio/wav" });
+  const result = await getOpenAI().audio.transcriptions.create(
+    {
+      model: process.env.OPENAI_STT_MODEL || "gpt-transcribe",
+      file,
+      languages: ["uz"],
+    },
+    { timeout: 30_000 },
+  );
+  return (result.text ?? "").trim();
+}
+
 async function transcribeWithAisha(wav: ArrayBuffer): Promise<string> {
   const form = new FormData();
   form.append("audio", new Blob([wav], { type: "audio/wav" }), "attempt.wav");
@@ -59,9 +77,8 @@ async function transcribeWithAisha(wav: ArrayBuffer): Promise<string> {
   return (data.transcript ?? "").trim();
 }
 
-export async function transcribe(
-  wav: ArrayBuffer,
-  provider: SttProvider,
-): Promise<string> {
-  return provider === "gemini" ? transcribeWithGemini(wav) : transcribeWithAisha(wav);
+export async function transcribe(wav: ArrayBuffer, provider: SttProvider): Promise<string> {
+  if (provider === "gemini") return transcribeWithGemini(wav);
+  if (provider === "openai") return transcribeWithOpenAI(wav);
+  return transcribeWithAisha(wav);
 }

@@ -5,14 +5,10 @@ import { useState, useTransition } from "react";
 import type { Verdict } from "@/db/schema";
 import { VerdictBadge } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { formatTime } from "@/lib/format";
 import type { AttemptRow } from "@/lib/queries";
 import { VERDICT_LABEL } from "@/lib/verdict";
 
-const TIME = new Intl.DateTimeFormat("uz-UZ", {
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "Asia/Tashkent",
-});
 
 const OPTIONS: Verdict[] = ["correct", "partial", "missed"];
 
@@ -45,7 +41,7 @@ export function AttemptReview({ attempts }: { attempts: AttemptRow[] }) {
               </span>
               <div className="min-w-0">
                 <div className="font-semibold">
-                  «{a.target}» <span className="font-normal text-muted">· {TIME.format(new Date(a.createdAt))}</span>
+                  «{a.target}» <span className="font-normal text-muted">· {formatTime(a.createdAt)}</span>
                 </div>
                 <div className="truncate text-sm text-muted">
                   {a.sttProvider === "manual"
