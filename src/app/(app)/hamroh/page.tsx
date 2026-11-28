@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "AI hamroh" };
 const FLOW = [
   { icon: AudioLines, tone: "primary" as const, title: "Siz gapirasiz yoki yozasiz", text: "Mikrofon ovozingizni matnga oʻgiradi." },
   { icon: Sparkles, tone: "violet" as const, title: "GPT javob yozadi", text: "Qisqa, sodda oʻzbekcha jumlalar, 1–2 gap." },
-  { icon: Bot, tone: "sky" as const, title: "Navoiy oʻqib beradi", text: "Ochiq oʻzbek TTS modeli, sekin va aniq ovoz." },
+  { icon: Bot, tone: "sky" as const, title: "Ovoz bilan oʻqiladi", text: "Gemini oʻzbekcha, sekin va aniq ovozda aytadi (lokal muqobil: Navoiy)." },
 ];
 
 const RULES = [

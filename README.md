@@ -2,7 +2,7 @@
 
 Insultdan keyingi afaziyali bemorlar uchun oʻzbek tilidagi AI reabilitatsiya hamrohi. Zakovat Hackaton 2026, 1-yoʻnalish (Sogʻliq va farovonlik).
 
-Bemor rasmga qarab soʻzni aytadi yoki iborani takrorlaydi. AI aytilganni matnga oʻgirib, maqsadli soʻz bilan solishtiradi va ball beradi. Oila bahoni tasdiqlaydi yoki tuzatadi, vrach esa qabullar orasidagi natijani grafikda koʻradi. AI hamroh (GPT) bemor bilan qisqa va sodda gaplashadi, javoblarini **Navoiy TTS** oʻzbek tilida oʻqib beradi.
+Bemor rasmga qarab soʻzni aytadi yoki iborani takrorlaydi. AI aytilganni matnga oʻgirib, maqsadli soʻz bilan solishtiradi va ball beradi. Oila bahoni tasdiqlaydi yoki tuzatadi, vrach esa qabullar orasidagi natijani grafikda koʻradi. AI hamroh (GPT) bemor bilan qisqa va sodda gaplashadi, javoblarini AI ovozi (**Gemini TTS**, lokal muqobil — ochiq **Navoiy TTS**) oʻzbek tilida oʻqib beradi.
 
 | Sahifa | Nima bor |
 |---|---|
@@ -11,7 +11,7 @@ Bemor rasmga qarab soʻzni aytadi yoki iborani takrorlaydi. AI aytilganni matnga
 | `/bemor` | Nutq mashqi: tinglash → aytish → ball |
 | `/yuz` | Yuz mashqlari (kuniga 2 marta): kamera, ovozli yoʻriqnoma, simmetriya, vrachga avtomatik hisobot |
 | `/kartalar` | Muloqot kartalari: bosilganda ibora ovoz chiqarib aytiladi |
-| `/hamroh` | AI hamroh: yozma suhbat va **ovozli qoʻngʻiroq** (qoʻlsiz, telefondagidek); GPT matn yozadi, Navoiy oʻqiydi; xavfli belgida 103 ogohlantirishi |
+| `/hamroh` | AI hamroh: yozma suhbat va **ovozli qoʻngʻiroq** (qoʻlsiz, telefondagidek); GPT matn yozadi, Gemini TTS oʻqiydi; xavfli belgida 103 ogohlantirishi |
 | `/oila` | Bugungi urinishlar, AI bahosini tasdiqlash, AI xulosa, muloqot maslahatlari |
 | `/vrach` | 14 kunlik dinamika, rioya, AI–oila mosligi, ogohlantirishlar, vrach uchun AI xulosa |
 
@@ -29,19 +29,22 @@ http://localhost:3000. Postgres oʻrnatish shart emas: `DATABASE_URL` boʻsh bo�
 
 Kalitlarsiz ham sayt ishlaydi: ovozni tanish oʻchiq boʻlsa, natijani oila qoʻlda belgilaydi. Yuqori oʻng burchakdagi «Ovoz / Tanish / GPT» belgilari qaysi xizmat ulanganini koʻrsatadi.
 
-### Navoiy ovozi (speech-service)
+### Oʻzbekcha ovoz: Gemini TTS (asosiy) va Navoiy (lokal)
 
-Navoiy TTS — ochiq oʻzbek ovoz modeli (CosyVoice2 asosida). U `speech-service/` dagi Python servisda, kompyuterning oʻzida ishlaydi. Oʻrnatish va ishga tushirish: `speech-service/README.md`.
+`GEMINI_API_KEY` boʻlsa, ovozni **Gemini TTS** (`gemini-3.8-flash-lite-tts`, «Achernar» ovozi) yaratadi: bitta gap ~3 soniya. Shu kalit bilan nutqni tanish ham Gemini'ga oʻtadi (`gemini-3.5-flash-lite`, ~1,3 s). Bizning tekshiruvda 45 ta iboraning oʻrtacha tushunarliligi Gemini'da 94, Navoiy'da 89 boʻldi.
 
-Servis ishlab turganda barcha doimiy iboralarni (mashqlar, kartalar, javoblar) oldindan ovozga aylantirib qoʻying:
+
+**Navoiy TTS** — ochiq oʻzbek ovoz modeli (CosyVoice2 asosida), `speech-service/` dagi Python servisda kompyuterning oʻzida ishlaydi (maʼlumot tashqariga chiqmaydi). Oʻrnatish: `speech-service/README.md`. Uni tanlash uchun `TTS_PROVIDER=navoiy`.
+
+Barcha doimiy iboralarni (mashqlar, kartalar, javoblar) oldindan ovozga aylantirib qoʻying:
 
 ```bash
 npm run tts:pregen
 ```
 
-Fayllar `public/audio/tts/` ga yoziladi va sayt ularni darhol ijro etadi. Shu tufayli Vercel'dagi saytda ham, servis ishlamasa ham, bu iboralar Navoiy ovozida eshitiladi. AI yozgan dinamik matnlar uchun servis ishlab turishi kerak.
+Fayllar `public/audio/tts/` ga yoziladi va sayt ularni darhol ijro etadi. Shu tufayli Vercel'dagi saytda ham, servis ishlamasa ham, bu iboralar eshitiladi. AI yozgan dinamik matnlar uchun `GEMINI_API_KEY` (yoki Navoiy servisi) kerak. Navoiy bilan yaratish: `npm run tts:pregen -- --force --engine=navoiy`.
 
-Apple M4 CPU'da Navoiy 1 soniya audio uchun ~3,5–4 soniya sarflaydi (bitta soʻz ham kamida ~4 s), ~5 GB RAM oladi. Shuning uchun AI hamroh javobi matn sifatida darhol chiqadi, ovozi esa bir necha soniyadan keyin keladi.
+Apple M4 CPU'da Navoiy 1 soniya audio uchun ~2,5–4 soniya sarflaydi va ~5 GB RAM oladi, shuning uchun jonli suhbat uchun Gemini tavsiya etiladi.
 
 Yaratilgan ovozlarni avtomatik tekshirish: har bir fayl qayta matnga oʻgiriladi va asl ibora bilan solishtiriladi. Past ball olganlarini quloq bilan eshitib koʻring:
 
@@ -55,7 +58,7 @@ npm run tts:check
 |---|---|
 | `OPENAI_API_KEY` | Hamroh javoblari, AI xulosalar (`gpt-5.4`) va ovozni matnga oʻgirish (`gpt-4o-transcribe`) |
 | `SPEECH_SERVICE_URL` | Navoiy servisi manzili (standart: `http://127.0.0.1:8008`) |
-| `GEMINI_API_KEY` | Ixtiyoriy: nutqni tanish uchun Gemini (oʻrnatilsa OpenAI oʻrniga ishlatiladi) |
+| `GEMINI_API_KEY` | Oʻzbekcha ovoz (Gemini TTS) va nutqni tanish (Gemini) |
 | `AISHA_API_KEY` | Ixtiyoriy: Aisha TTS/STT zaxirasi |
 | `DATABASE_URL` | Production bazasi (Neon) |
 
@@ -65,7 +68,7 @@ npm run tts:check
 
 - **Next.js 16** (App Router, Cache Components), **TypeScript**, **Tailwind CSS 4**, **Recharts**
 - **PostgreSQL**: lokalda PGlite, productionda Neon; **Drizzle ORM** va SQL migratsiyalar
-- **Ovoz**: brauzerda yozish → 16 kHz WAV → STT (Gemini / OpenAI / Aisha) → ball; **Navoiy TTS** (lokal servis) yoki Aisha
+- **Ovoz**: brauzerda yozish → 16 kHz WAV → STT (Gemini / OpenAI / Aisha) → ball; ovoz: **Gemini TTS**, lokal **Navoiy TTS** yoki Aisha
 - **Matn**: OpenAI Responses API (`gpt-5.4`; `OPENAI_MODEL` bilan oʻzgartiriladi)
 
 ## Ovozli qoʻngʻiroq qanday ishlaydi
@@ -74,15 +77,15 @@ npm run tts:check
 - **Kutish vaqti** qoʻngʻiroq ekranida tanlanadi: Qisqa 1,5 s · Oʻrtacha 2,5 s (standart) · Uzoq 3,5 s. Shuncha jimlikdan keyingina gap tugagan hisoblanadi; pauza paytida «Davom etsangiz, tinglayman…» chizigʻi toʻlib boradi.
 - **Davom ettirish:** javob tayyorlanayotganda bemor gapni davom ettirsa, ikkala boʻlak bitta yozuvga qoʻshilib qayta yuboriladi — gap uzilib qolmaydi. Yoʻtal kabi qisqa tovushlar eʼtiborsiz qoldiriladi.
 - Gap tugagach 0,9 soniyadan keyin «Ha, tushundim» / «Eshitdim» eshitiladi (bemor davom etsa bekor qilinadi); shu vaqtda nutq matnga oʻgiriladi va GPT bitta qisqa gap bilan javob yozadi.
-- Javob gaplarga boʻlinadi: birinchi gap Navoiy'da tayyor boʻlishi bilan ijro etiladi, keyingisi shu vaqtda tayyorlanadi.
+- Javob bitta sintez bilan, uzilishsiz aytiladi. Hamroh gapirayotganda mikrofon oʻchadi (karnaydan qaytgan ovoz uni toʻxtatmasligi uchun); quloqchin bilan «gapini boʻlish» ixtiyoriy yoqiladi.
 - Hamroh gapirayotganda bemor gapirsa, u toʻxtaydi va tinglaydi (aks-sado chiqmasligi uchun bu paytda sezgirlik pasaytiriladi). Mikrofonni oʻchirish, gapini boʻlish va tugatish tugmalari bor; ekranda subtitr koʻrinadi.
-- **Kechikish:** Apple M4 CPU'da bitta javob gapi Navoiy'da ~8–12 soniyada tayyor boʻladi, shuning uchun hozircha bu real vaqt emas. GPU serverda Navoiy ~1 soniyada ishlaydi.
+- **Kechikish:** bir navbat ≈ kutish vaqti + nutqni tanish ~1,5 s + GPT ~2 s + Gemini ovozi ~3–6 s. Navoiy (CPU) bilan ovoz qismi ~6–14 s.
 
 ## Yuz mashqlari qanday ishlaydi
 
 - Kamera tasviri **brauzerdan chiqmaydi**: MediaPipe Face Landmarker (`public/mediapipe/`) yuzdagi 478 nuqta va 52 ta mimika koʻrsatkichini (blendshape) qurilmaning oʻzida oʻlchaydi.
 - Seans boshida 3 soniya bemorning tabiiy (boʻshashgan) yuzi oʻlchanadi, keyingi harakatlar shunga nisbatan hisoblanadi.
-- 6 ta mashq: qosh koʻtarish, koʻz yumish, lab yopiq tabassum, tishlarni koʻrsatish, lablarni choʻchchaytirish, lunj shishirish. Har biri 3 marta, 2 soniya ushlab turiladi. Takror hisoblanganda signal chalinadi, yoʻriqnomani Navoiy ovozi oʻqiydi.
+- 6 ta mashq: qosh koʻtarish, koʻz yumish, lab yopiq tabassum, tishlarni koʻrsatish, lablarni choʻchchaytirish, burunni jiyirish. Har biri 3 marta, 2 soniya ushlab turiladi. Takror hisoblanganda signal chalinadi, yoʻriqnoma oldindan yaratilgan ovozda oʻqiladi.
 - Chap va oʻng tomon alohida oʻlchanadi, **simmetriya** = kuchsizroq tomon / kuchliroq tomon. «Oson rejim» juda kuchsiz mushaklar uchun chegarani pasaytiradi.
 - Seans tugagach GPT vrach uchun hisobot va bemor uchun qisqa fikr yozadi (kalit boʻlmasa — shablon). Hisobot vrach panelidagi «Hisobotlar» qutisiga tushadi, `TELEGRAM_BOT_TOKEN` va `TELEGRAM_DOCTOR_CHAT_ID` berilsa Telegramga ham yuboriladi.
 - Kamera va mikrofon faqat `localhost` yoki `https` manzilda ishlaydi.
@@ -101,10 +104,10 @@ Afaziyali nutqni har qanday STT xato taniydi, shuning uchun erkin tanishga tayan
 
 1. neon.tech da bepul Postgres yarating.
 2. Vercel'da repoyni import qiling, `DATABASE_URL` va `OPENAI_API_KEY` ni kiriting.
-3. Deploy. Navoiy servisi Vercel'da ishlamaydi: doimiy iboralar oldindan yaratilgan fayllardan eshitiladi.
+3. Deploy. `GEMINI_API_KEY` ni ham kiriting (jonli ovoz va nutqni tanish uchun). Navoiy servisi Vercel'da ishlamaydi; doimiy iboralar oldindan yaratilgan fayllardan eshitiladi.
 
 ## Halollik uchun eslatmalar
 
 - Paneldagi 12 kunlik tarix — **namuna maʼlumot** (`is_sample = true`). Sahifada «Namuna maʼlumotlar bilan» belgisi bor.
-- Kod Claude Code (Anthropic) yordamida yozilgan. Mahsulot ichida OpenAI gpt-5.4 va gpt-4o-transcribe, Navoiy TTS (aisha-org, Apache-2.0), ixtiyoriy Gemini va Aisha ishlatiladi. MVP pasportida shunday koʻrsatilsin.
+- Kod Claude Code (Anthropic) yordamida yozilgan. Mahsulot ichida OpenAI gpt-5.4 (matn), Google Gemini TTS va Gemini nutqni tanish, ixtiyoriy OpenAI gpt-4o-transcribe, Navoiy TTS (aisha-org, Apache-2.0) va Aisha ishlatiladi. MVP pasportida shunday koʻrsatilsin.
 - Navoiy uchun namuna ovoz (reference) faqat egasining roziligi bilan ishlatiladi.

@@ -24,7 +24,7 @@ const QUICK_REPLIES = ["Ha", "Yoʻq", "Yaxshi", "Charchadim", "Mashq qilaylik", 
 const GREETING: Message = { id: "greeting", role: "assistant", content: FEEDBACK.greeting, phraseId: "fb:greeting" };
 
 /**
- * Voice companion: GPT writes a short, simple Uzbek reply; Navoiy reads it
+ * Voice companion: GPT writes a short, simple Uzbek reply; it is read aloud
  * aloud. The patient can type, tap a quick reply or speak into the mic.
  */
 export function CompanionChat() {
@@ -104,7 +104,7 @@ export function CompanionChat() {
         </span>
         <div className="flex-1">
           <div className="font-semibold">NeuroAI hamroh</div>
-          <div className="text-xs text-muted">GPT matn yozadi, Navoiy oʻzbekcha oʻqib beradi</div>
+          <div className="text-xs text-muted">GPT matn yozadi, AI oʻzbekcha ovozda oʻqib beradi</div>
         </div>
         <Button onClick={() => { stop(); setCalling(true); }} aria-label="Ovozli qoʻngʻiroqni boshlash">
           <Phone className="size-4" aria-hidden /> <span className="hidden sm:inline">Ovozli qoʻngʻiroq</span>

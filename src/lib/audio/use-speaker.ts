@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import manifest from "@/lib/tts-manifest.json";
 
-/** Phrases pre-rendered with Navoiy into /public, so they play instantly and offline. */
+/** Phrases pre-rendered (Gemini TTS, or Navoiy) into /public, so they play instantly and offline. */
 const PRERENDERED = manifest as Record<string, string>;
 
 export type SpeakerPhase = "loading" | "playing";

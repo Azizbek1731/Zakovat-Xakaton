@@ -25,7 +25,7 @@ import { buttonClass, IconChip } from "@/components/ui";
 
 const TRUST = [
   { icon: Languages, label: "Oʻzbek tilida" },
-  { icon: AudioLines, label: "Navoiy ovozi" },
+  { icon: AudioLines, label: "Oʻzbekcha AI ovoz" },
   { icon: Stethoscope, label: "Vrach nazoratida" },
   { icon: UserCheck, label: "Roʻyxatdan oʻtishsiz demo" },
 ];
@@ -52,7 +52,7 @@ const FEATURES = [
   { icon: Mic, tone: "primary" as const, title: "Ovozli mashqlar", text: "Rasmga qarab soʻzni aytish va iborani takrorlash. Katta tugmalar, sekin ovoz.", href: "/bemor" },
   { icon: Sparkles, tone: "violet" as const, title: "AI baholash", text: "Aytilgan soʻz matnga oʻgiriladi va maqsad bilan solishtirilib 0–100 ball beriladi.", href: "/bemor" },
   { icon: MessageSquareText, tone: "sky" as const, title: "Muloqot kartalari", text: "«Suv ichmoqchiman», «Ogʻriyapti»: bitta bosish bilan ehtiyoj ovoz chiqarib aytiladi.", href: "/kartalar" },
-  { icon: Bot, tone: "amber" as const, title: "AI hamroh", text: "GPT qisqa va sodda javob yozadi, Navoiy uni oʻzbekcha oʻqib beradi. 24/7.", href: "/hamroh" },
+  { icon: Bot, tone: "amber" as const, title: "AI hamroh", text: "Telefondagidek qoʻlsiz qoʻngʻiroq: GPT qisqa javob yozadi, AI uni oʻzbekcha oʻqiydi. 24/7.", href: "/hamroh" },
   { icon: HeartHandshake, tone: "primary" as const, title: "Oila paneli", text: "Bugungi natijalar, AI bahosini tasdiqlash va muloqot boʻyicha maslahatlar.", href: "/oila" },
   { icon: ChartNoAxesCombined, tone: "violet" as const, title: "Vrach paneli", text: "Dinamika grafigi, rioya, qiyin soʻzlar va AI yozgan qisqa xulosa.", href: "/vrach" },
 ];
@@ -65,7 +65,7 @@ const STEPS = [
 ];
 
 const STACK = [
-  { name: "Navoiy TTS", text: "Ochiq oʻzbek ovoz modeli, oʻz serverimizda ishlaydi." },
+  { name: "Oʻzbekcha ovoz", text: "Gemini TTS (~3 s); toʻliq lokal muqobil — ochiq Navoiy TTS modeli." },
   { name: "OpenAI GPT", text: "Hamroh javoblari va kunlik xulosalar matni." },
   { name: "Nutqni tanish", text: "Gemini, OpenAI yoki Aisha: qaysi biri ulangan boʻlsa." },
   { name: "PostgreSQL", text: "Mashqlar, urinishlar va oila tasdiqlari." },
@@ -254,10 +254,11 @@ export default function LandingPage() {
       <section id="texnologiya" className="scroll-mt-20 bg-bg py-24">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
           <div>
-            <SectionTitle eyebrow="Texnologiya" title="Oʻzbek ovozi — ochiq model, oʻz serverimizda" align="left" />
+            <SectionTitle eyebrow="Texnologiya" title="Aniq oʻzbek ovozi — tez va lokal variantda" align="left" />
             <p className="mt-5 leading-relaxed text-muted">
-              Ovozni Navoiy TTS — ochiq oʻzbek ovoz modeli yaratadi. U klinika yoki jamoaning oʻz serverida ishlaydi,
-              shuning uchun bemorga aytiladigan har bir ibora tashqi xizmatga bogʻliq emas. Hamroh javoblarini GPT yozadi.
+              Ovozni Gemini TTS yaratadi: bitta gap ~3 soniyada, oʻzbekcha talaffuz aniq. Maʼlumot klinikadan chiqmasligi
+              kerak boʻlsa, xuddi shu ishni ochiq Navoiy TTS modeli klinika serverida bajaradi. Hamroh javoblarini GPT yozadi,
+              nutqni Gemini taniydi.
             </p>
             <ul className="mt-8 grid gap-4 sm:grid-cols-2">
               {STACK.map(({ name, text }) => (

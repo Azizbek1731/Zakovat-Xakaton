@@ -12,8 +12,8 @@ const CONFIGURED: Record<SttProvider, () => boolean> = {
 
 /**
  * Which speech-to-text engine to use. STT_PROVIDER picks one explicitly;
- * otherwise Gemini (best on conversational Uzbek in uzbek-stt-bench), then
- * OpenAI gpt-transcribe, then Aisha.
+ * otherwise Gemini (best on conversational Uzbek in uzbek-stt-bench and in our
+ * own clips), then OpenAI gpt-4o-transcribe, then Aisha.
  */
 export function getSttProvider(): SttProvider | null {
   const preferred = process.env.STT_PROVIDER as SttProvider | undefined;
@@ -30,9 +30,12 @@ Do not correct, complete or guess intended words. Do not translate.
 Output only the transcript. If nothing intelligible was said, output nothing.`;
 
 async function transcribeWithGemini(wav: ArrayBuffer): Promise<string> {
-  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
+  // The current Gemini models are served on v1beta; the SDK default (v1) returns 404 for them.
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY!, httpOptions: { apiVersion: "v1beta" } });
   const response = await ai.models.generateContent({
-    model: process.env.GEMINI_MODEL || "gemini-3-flash-preview",
+    // gemini-3.5-flash-lite: 94/100 on our Uzbek clips in 1.3 s; gemini-3-flash-preview
+    // scored 97 but took 3.7 s, too slow for a voice call.
+    model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
     contents: [
       {
         role: "user",

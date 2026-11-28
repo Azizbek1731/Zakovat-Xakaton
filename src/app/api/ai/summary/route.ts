@@ -7,7 +7,7 @@ import { getPatientOverview } from "@/lib/overview";
 
 const Summary = z.object({ audience: z.enum(["family", "doctor"]) });
 
-/** GPT writes a short note from the real numbers; the client voices it with Navoiy. */
+/** GPT writes a short note from the real numbers; the client voices it (Gemini TTS or Navoiy). */
 export async function POST(request: Request) {
   const parsed = Summary.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {

@@ -17,7 +17,7 @@ async function speak(text: string, emotion?: string, cacheable = true) {
   } catch (error) {
     if (error instanceof TtsUnavailableError) {
       return Response.json(
-        { code: "tts_not_configured", error: "Ovoz sintezi ishlamayapti: Navoiy servisi yoqilmagan." },
+        { code: "tts_not_configured", error: "Ovoz sintezi ishlamayapti: GEMINI_API_KEY yoki Navoiy servisi kerak." },
         { status: 503 },
       );
     }

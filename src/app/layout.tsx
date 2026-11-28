@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     template: "%s · NeuroAI",
   },
   description:
-    "Afaziyali bemorlar uchun oʻzbek tilidagi AI reabilitatsiya hamrohi: ovozli mashqlar, Navoiy ovozi, GPT hamroh, oila va vrach paneli.",
+    "Afaziyali bemorlar uchun oʻzbek tilidagi AI reabilitatsiya hamrohi: ovozli mashqlar, yuz mashqlari, oʻzbekcha AI ovoz, GPT hamroh, oila va vrach paneli.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

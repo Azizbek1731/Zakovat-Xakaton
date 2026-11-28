@@ -107,7 +107,7 @@ function loadPatience(): PatienceId {
 
 /**
  * Hands-free voice call with the companion, like a phone call: it listens,
- * notices when the patient stops talking, answers aloud with Navoiy and
+ * notices when the patient stops talking, answers aloud (Gemini TTS or Navoiy) and
  * listens again.
  *
  * - A pause shorter than the chosen patience never ends the turn.

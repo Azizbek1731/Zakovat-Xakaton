@@ -6,7 +6,7 @@ import { Button, Card } from "@/components/ui";
 import { useSpeaker } from "@/lib/audio/use-speaker";
 
 /**
- * "AI xulosa": GPT writes a short note from the real numbers, then Navoiy reads
+ * "AI xulosa": GPT writes a short note from the real numbers, then it is read aloud
  * it aloud. Text stays on screen, so it is useful even without sound.
  */
 export function AiSummary({ audience, title }: { audience: "family" | "doctor"; title: string }) {
@@ -45,7 +45,7 @@ export function AiSummary({ audience, title }: { audience: "family" | "doctor"; 
         <div className="flex items-center gap-2 font-semibold">
           <Sparkles className="size-5" aria-hidden /> {title}
         </div>
-        <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">GPT + Navoiy</span>
+        <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">GPT + ovoz</span>
       </div>
       <div className="p-5">
         {result ? (

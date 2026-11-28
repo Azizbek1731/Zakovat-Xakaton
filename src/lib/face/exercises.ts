@@ -105,7 +105,7 @@ export const SESSIONS_PER_DAY = 2;
 /** Easy mode lowers every threshold for patients with marked weakness. */
 export const EASY_MODE_FACTOR = 0.6;
 
-/** Voice-guide cues; pre-rendered with Navoiy like every other fixed phrase. */
+/** Voice-guide cues; pre-rendered like every other fixed phrase (scripts/pregen-tts.mts). */
 export const FACE_CUES = {
   calibrate: "Kameraga toʻgʻri qarang va yuzingizni boʻshashtiring.",
   hold: "Ushlab turing.",

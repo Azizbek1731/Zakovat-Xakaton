@@ -33,7 +33,7 @@ function reply(text: string, alert: boolean) {
   });
 }
 
-/** Companion reply: GPT writes the text, the client then voices it with Navoiy. */
+/** Companion reply: GPT writes the text, the client then voices it (Gemini TTS or Navoiy). */
 export async function POST(request: Request) {
   const parsed = Chat.safeParse(await request.json().catch(() => null));
   if (!parsed.success || parsed.data.messages.at(-1)?.role !== "user") {
