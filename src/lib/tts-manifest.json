@@ -37,7 +37,7 @@
   "face:smile": "/audio/tts/face-smile.wav",
   "face:teeth": "/audio/tts/face-teeth.wav",
   "face:pucker": "/audio/tts/face-pucker.wav",
-  "face:cheeks": "/audio/tts/face-cheeks.wav",
+  "face:nose": "/audio/tts/face-nose.wav",
   "fc:calibrate": "/audio/tts/fc-calibrate.wav",
   "fc:hold": "/audio/tts/fc-hold.wav",
   "fc:relax": "/audio/tts/fc-relax.wav",

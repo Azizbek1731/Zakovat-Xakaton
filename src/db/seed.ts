@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Db } from "./index";
 import {
   attempts,
@@ -160,10 +160,11 @@ export async function seedIfEmpty(db: Db) {
     await db.insert(attempts).values(buildSampleAttempts(new Date())).onConflictDoNothing();
   }
 
+  // Only sample sessions count here, so real sessions never block re-seeding the samples.
   const existingFace = await db
     .select({ id: faceSessions.id })
     .from(faceSessions)
-    .where(eq(faceSessions.patientId, DEMO_PATIENT_ID))
+    .where(and(eq(faceSessions.patientId, DEMO_PATIENT_ID), eq(faceSessions.isSample, true)))
     .limit(1);
   if (existingFace.length === 0) {
     const sessions = buildSampleFaceSessions(new Date());
