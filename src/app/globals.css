@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+/* NeuroAI design tokens: calm clinical teal, a warm coral reserved for the
+   microphone, and three verdict tones. Light by default, dark via system. */
+:root {
+  --bg: #f4f7f7;
+  --surface: #ffffff;
+  --surface-2: #edf3f3;
+  --border: #d9e3e3;
+  --text: #0f1f22;
+  --muted: #56686b;
+  --primary: #0b6e6e;
+  --primary-strong: #075353;
+  --primary-soft: #dcefee;
+  --on-primary: #ffffff;
+  --accent: #e0532a;
+  --accent-soft: #fde6dd;
+  --good: #157a3c;
+  --good-soft: #dcf5e4;
+  --warn: #a85b06;
+  --warn-soft: #fdf0cf;
+  --bad: #b8173c;
+  --bad-soft: #fde2e7;
+  /* Chart line: validated with the dataviz palette checks (light surface). */
+  --chart-1: #0d9488;
+  --chart-grid: #e3eaea;
+  --shadow: 0 1px 2px rgb(15 31 34 / 0.06), 0 8px 24px -12px rgb(15 31 34 / 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a1213;
+    --surface: #101b1d;
+    --surface-2: #152427;
+    --border: #233739;
+    --text: #e4efef;
+    --muted: #93a8aa;
+    --primary: #45bdb2;
+    --primary-strong: #74d3ca;
+    --primary-soft: #12302f;
+    --on-primary: #04201f;
+    --accent: #ff7a52;
+    --accent-soft: #3a1b12;
+    --good: #4cd486;
+    --good-soft: #0e2a1a;
+    --warn: #f5b942;
+    --warn-soft: #2d230d;
+    --bad: #fb7a93;
+    --bad-soft: #36131c;
+    --chart-1: #2fa89e;
+    --chart-grid: #1e3032;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --font-sans: var(--font-inter);
+  --shadow-card: var(--shadow);
+}
+
+html {
+  color-scheme: light dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
