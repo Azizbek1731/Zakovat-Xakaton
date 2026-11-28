@@ -1,4 +1,5 @@
 import { EXERCISES } from "@/db/seed";
+import { FACE_CUES, FACE_EXERCISES } from "@/lib/face/exercises";
 
 export type CommCard = { id: string; emoji: string; text: string };
 
@@ -37,5 +38,7 @@ export function resolvePhrase(id: string): string | null {
   if (kind === "ex") return EXERCISES.find((e) => e.id === key)?.target ?? null;
   if (kind === "card") return COMM_CARDS.find((c) => c.id === key)?.text ?? null;
   if (kind === "fb") return FEEDBACK[key as keyof typeof FEEDBACK] ?? null;
+  if (kind === "face") return FACE_EXERCISES.find((e) => e.id === key)?.instruction ?? null;
+  if (kind === "fc") return FACE_CUES[key as keyof typeof FACE_CUES] ?? null;
   return null;
 }

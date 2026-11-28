@@ -11,11 +11,13 @@
     "db:generate": "drizzle-kit generate",
     "db:reset": "node -e \"require('fs').rmSync('.data',{recursive:true,force:true})\"",
     "tts:pregen": "tsx scripts/pregen-tts.mts",
-    "speech:start": "bash speech-service/start.sh"
+    "speech:start": "bash speech-service/start.sh",
+    "postinstall": "node scripts/copy-mediapipe.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",
     "@google/genai": "^3.6.1",
+    "@mediapipe/tasks-vision": "1.2.3",
     "@neondatabase/serverless": "^1.2.2",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",

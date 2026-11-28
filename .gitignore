@@ -48,3 +48,6 @@ next-env.d.ts
 
 # local Claude Code launch config
 /.claude/
+
+# MediaPipe WASM, copied from node_modules on postinstall
+/public/mediapipe/wasm/

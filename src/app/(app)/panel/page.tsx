@@ -1,4 +1,4 @@
-import { Activity, CalendarCheck, Info, Mic, ShieldCheck, TrendingUp } from "lucide-react";
+import { Activity, CalendarCheck, Check, Info, Mic, Moon, ShieldCheck, Sun, TrendingUp } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -11,6 +11,7 @@ import { ProgressAreaChart } from "@/components/dashboard/progress-area-chart";
 import { VerdictDonut } from "@/components/dashboard/verdict-donut";
 import { Badge, buttonClass, Card, CardHeader, IconChip } from "@/components/ui";
 import { DEMO_PATIENT_ID } from "@/db/seed";
+import { getFaceOverview } from "@/lib/face/queries";
 import { getPatientOverview } from "@/lib/overview";
 
 export const metadata: Metadata = { title: "Boshqaruv paneli" };
@@ -21,8 +22,13 @@ function requestTime() {
 
 async function Dashboard() {
   await connection();
-  const o = await getPatientOverview(DEMO_PATIENT_ID);
+  const [o, face] = await Promise.all([getPatientOverview(DEMO_PATIENT_ID), getFaceOverview(DEMO_PATIENT_ID)]);
   const now = requestTime();
+  const plan = [
+    { done: o.today.length > 0, label: "Nutq mashqi", hint: o.today.length ? `${o.today.length} ta urinish` : "kamida 10 daqiqa", href: "/bemor", icon: Mic },
+    { done: face.doneSlots.has("ertalab"), label: "Yuz mashqi · ertalab", hint: "14:00 gacha", href: "/yuz", icon: Sun },
+    { done: face.doneSlots.has("kechqurun"), label: "Yuz mashqi · kechqurun", hint: "14:00 dan keyin", href: "/yuz", icon: Moon },
+  ];
   const last7 = o.daily.slice(-7);
 
   return (
@@ -98,7 +104,25 @@ async function Dashboard() {
         </Card>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+        <Card className="p-5">
+          <CardHeader title="Bugungi reja" subtitle={`${plan.filter((p) => p.done).length}/${plan.length} bajarildi`} />
+          <ul className="mt-4 space-y-2.5">
+            {plan.map(({ done, label, hint, href, icon: Icon }) => (
+              <li key={label}>
+                <Link href={href} className="flex items-center gap-3 rounded-lg border border-border p-3 hover:bg-surface-2">
+                  <span className={`grid size-9 place-items-center rounded-full text-white ${done ? "bg-good" : "bg-grad-brand"}`}>
+                    {done ? <Check className="size-4" aria-hidden /> : <Icon className="size-4" aria-hidden />}
+                  </span>
+                  <div className="flex-1">
+                    <div className="text-sm font-semibold">{label}</div>
+                    <div className="text-xs text-muted">{done ? "Bajarildi" : hint}</div>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
         <AiSummary audience="family" title="Bugungi AI xulosa" />
         <Card className="p-5">
           <CardHeader title="Eʼtibor talab qiladi" subtitle="Qoidalar asosidagi ogohlantirishlar" />

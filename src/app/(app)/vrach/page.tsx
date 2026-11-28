@@ -9,6 +9,8 @@ import { ProgressAreaChart } from "@/components/dashboard/progress-area-chart";
 import { Badge, Card, CardHeader, PageHeader } from "@/components/ui";
 import { DEMO_PATIENT_ID } from "@/db/seed";
 import { cn } from "@/lib/cn";
+import { FaceSection } from "@/components/doctor/face-section";
+import { getFaceOverview, getReports } from "@/lib/face/queries";
 import { getPatientOverview } from "@/lib/overview";
 import { daysSince } from "@/lib/queries";
 
@@ -23,7 +25,11 @@ function scoreTone(score: number | null) {
 
 async function Dashboard() {
   await connection();
-  const o = await getPatientOverview(DEMO_PATIENT_ID);
+  const [o, face, inbox] = await Promise.all([
+    getPatientOverview(DEMO_PATIENT_ID),
+    getFaceOverview(DEMO_PATIENT_ID),
+    getReports(DEMO_PATIENT_ID, 20),
+  ]);
   if (!o.patient) return <p>Bemor topilmadi.</p>;
   const last7 = o.daily.slice(-7);
 
@@ -115,6 +121,8 @@ async function Dashboard() {
           </div>
         </Card>
       </div>
+
+      <FaceSection face={face} reports={inbox} />
     </div>
   );
 }

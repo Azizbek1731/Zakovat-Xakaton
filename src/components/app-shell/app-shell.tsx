@@ -8,6 +8,7 @@ import {
   Menu,
   MessageSquareText,
   Mic,
+  ScanFace,
   Stethoscope,
   X,
 } from "lucide-react";
@@ -20,7 +21,8 @@ import { EngineStatus } from "./engine-status";
 
 const NAV = [
   { href: "/panel", label: "Boshqaruv paneli", icon: LayoutDashboard },
-  { href: "/bemor", label: "Mashqlar", icon: Mic },
+  { href: "/bemor", label: "Nutq mashqlari", icon: Mic },
+  { href: "/yuz", label: "Yuz mashqlari", icon: ScanFace },
   { href: "/kartalar", label: "Muloqot kartalari", icon: MessageSquareText },
   { href: "/hamroh", label: "AI hamroh", icon: Bot },
   { href: "/oila", label: "Oila", icon: HeartHandshake },

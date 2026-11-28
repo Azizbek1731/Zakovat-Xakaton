@@ -8,7 +8,8 @@ Bemor rasmga qarab soʻzni aytadi yoki iborani takrorlaydi. AI aytilganni matnga
 |---|---|
 | `/` | Landing page |
 | `/panel` | Boshqaruv paneli: grafik, natijalar taqsimoti, KPI kartalar, faollik, jurnal, AI xulosa |
-| `/bemor` | Mashq: tinglash → aytish → ball |
+| `/bemor` | Nutq mashqi: tinglash → aytish → ball |
+| `/yuz` | Yuz mashqlari (kuniga 2 marta): kamera, ovozli yoʻriqnoma, simmetriya, vrachga avtomatik hisobot |
 | `/kartalar` | Muloqot kartalari: bosilganda ibora ovoz chiqarib aytiladi |
 | `/hamroh` | AI hamroh: GPT matn yozadi, Navoiy oʻqiydi; xavfli belgida 103 ogohlantirishi |
 | `/oila` | Bugungi urinishlar, AI bahosini tasdiqlash, AI xulosa, muloqot maslahatlari |
@@ -44,7 +45,7 @@ Fayllar `public/audio/tts/` ga yoziladi va sayt ularni darhol ijro etadi. Shu tu
 
 | Oʻzgaruvchi | Nima uchun |
 |---|---|
-| `OPENAI_API_KEY` | Hamroh javoblari, AI xulosalar (GPT) va ovozni matnga oʻgirish (`gpt-transcribe`) |
+| `OPENAI_API_KEY` | Hamroh javoblari, AI xulosalar (`gpt-5.4`) va ovozni matnga oʻgirish (`gpt-4o-transcribe`) |
 | `SPEECH_SERVICE_URL` | Navoiy servisi manzili (standart: `http://127.0.0.1:8008`) |
 | `GEMINI_API_KEY` | Ixtiyoriy: nutqni tanish uchun Gemini (oʻrnatilsa OpenAI oʻrniga ishlatiladi) |
 | `AISHA_API_KEY` | Ixtiyoriy: Aisha TTS/STT zaxirasi |
@@ -57,7 +58,17 @@ Fayllar `public/audio/tts/` ga yoziladi va sayt ularni darhol ijro etadi. Shu tu
 - **Next.js 16** (App Router, Cache Components), **TypeScript**, **Tailwind CSS 4**, **Recharts**
 - **PostgreSQL**: lokalda PGlite, productionda Neon; **Drizzle ORM** va SQL migratsiyalar
 - **Ovoz**: brauzerda yozish → 16 kHz WAV → STT (Gemini / OpenAI / Aisha) → ball; **Navoiy TTS** (lokal servis) yoki Aisha
-- **Matn**: OpenAI Responses API (`gpt-5.4-mini`)
+- **Matn**: OpenAI Responses API (`gpt-5.4`; `OPENAI_MODEL` bilan oʻzgartiriladi)
+
+## Yuz mashqlari qanday ishlaydi
+
+- Kamera tasviri **brauzerdan chiqmaydi**: MediaPipe Face Landmarker (`public/mediapipe/`) yuzdagi 478 nuqta va 52 ta mimika koʻrsatkichini (blendshape) qurilmaning oʻzida oʻlchaydi.
+- Seans boshida 3 soniya bemorning tabiiy (boʻshashgan) yuzi oʻlchanadi, keyingi harakatlar shunga nisbatan hisoblanadi.
+- 6 ta mashq: qosh koʻtarish, koʻz yumish, lab yopiq tabassum, tishlarni koʻrsatish, lablarni choʻchchaytirish, lunj shishirish. Har biri 3 marta, 2 soniya ushlab turiladi. Takror hisoblanganda signal chalinadi, yoʻriqnomani Navoiy ovozi oʻqiydi.
+- Chap va oʻng tomon alohida oʻlchanadi, **simmetriya** = kuchsizroq tomon / kuchliroq tomon. «Oson rejim» juda kuchsiz mushaklar uchun chegarani pasaytiradi.
+- Seans tugagach GPT vrach uchun hisobot va bemor uchun qisqa fikr yozadi (kalit boʻlmasa — shablon). Hisobot vrach panelidagi «Hisobotlar» qutisiga tushadi, `TELEGRAM_BOT_TOKEN` va `TELEGRAM_DOCTOR_CHAT_ID` berilsa Telegramga ham yuboriladi.
+- Kamera va mikrofon faqat `localhost` yoki `https` manzilda ishlaydi.
+- Mashqlar roʻyxati — demo retsept; real foydalanishda uni nevrolog yoki reabilitolog belgilaydi (`src/lib/face/exercises.ts`).
 
 ## Ball qanday hisoblanadi
 
@@ -77,5 +88,5 @@ Afaziyali nutqni har qanday STT xato taniydi, shuning uchun erkin tanishga tayan
 ## Halollik uchun eslatmalar
 
 - Paneldagi 12 kunlik tarix — **namuna maʼlumot** (`is_sample = true`). Sahifada «Namuna maʼlumotlar bilan» belgisi bor.
-- Kod Claude Code (Anthropic) yordamida yozilgan. Mahsulot ichida OpenAI GPT va gpt-transcribe, Navoiy TTS (aisha-org, Apache-2.0), ixtiyoriy Gemini va Aisha ishlatiladi. MVP pasportida shunday koʻrsatilsin.
+- Kod Claude Code (Anthropic) yordamida yozilgan. Mahsulot ichida OpenAI gpt-5.4 va gpt-4o-transcribe, Navoiy TTS (aisha-org, Apache-2.0), ixtiyoriy Gemini va Aisha ishlatiladi. MVP pasportida shunday koʻrsatilsin.
 - Navoiy uchun namuna ovoz (reference) faqat egasining roziligi bilan ishlatiladi.

@@ -1,6 +1,19 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "./index";
-import { attempts, exercises, patients, type Exercise, type Verdict } from "./schema";
+import {
+  attempts,
+  exercises,
+  faceSessions,
+  patients,
+  reports,
+  type Exercise,
+  type FaceExerciseResult,
+  type FaceSlot,
+  type Verdict,
+} from "./schema";
+import { FACE_EXERCISES } from "@/lib/face/exercises";
+import { reportTitle, ruleBasedDoctorReport } from "@/lib/face/report";
+import { summarize } from "@/lib/face/scoring";
 import { verdictFromScore } from "@/lib/scoring";
 
 export const DEMO_PATIENT_ID = "demo-patient";
@@ -88,6 +101,52 @@ function buildSampleAttempts(now: Date) {
   return rows;
 }
 
+/** Twelve days of morning/evening facial sessions with slowly improving symmetry. */
+function buildSampleFaceSessions(now: Date) {
+  const rand = mulberry32(1986);
+  const sessions: (typeof faceSessions.$inferInsert)[] = [];
+  let n = 0;
+  for (let day = SAMPLE_DAYS; day >= 1; day--) {
+    if (day === 7) continue; // one missed day
+    const progress = (SAMPLE_DAYS - day) / SAMPLE_DAYS;
+    const slots: FaceSlot[] = day % 4 === 0 ? ["ertalab"] : ["ertalab", "kechqurun"];
+    for (const slot of slots) {
+      const results: FaceExerciseResult[] = FACE_EXERCISES.map((ex) => {
+        const strong = 30 + progress * 22 + (rand() - 0.5) * 12;
+        const symmetry = Math.min(98, Math.round(55 + progress * 24 + (rand() - 0.5) * 14));
+        const sided = Boolean(ex.left);
+        // The patient's left side is the weaker one in this sample.
+        const right = sided ? Math.round(strong) : null;
+        const left = sided ? Math.round(strong * (symmetry / 100)) : null;
+        const repRoll = rand();
+        const repsDone = repRoll < 0.1 + (1 - progress) * 0.15 ? 1 : repRoll < 0.3 + (1 - progress) * 0.3 ? 2 : 3;
+        const peak = Math.round(Math.min(95, strong + rand() * 10));
+        const sym = sided ? symmetry : null;
+        const score = Math.round(
+          100 * (0.5 * (repsDone / 3) + 0.3 * Math.min(1, peak / 100 / Math.min(1, ex.threshold * 1.6)) + 0.2 * (sym !== null ? sym / 100 : repsDone / 3)),
+        );
+        return { exerciseId: ex.id, repsDone, repsTarget: ex.reps, peak, left, right, symmetry: sym, score };
+      });
+      const { score, symmetry } = summarize(results);
+      const createdAt = new Date(now);
+      createdAt.setUTCDate(createdAt.getUTCDate() - day);
+      createdAt.setUTCHours(slot === "ertalab" ? 3 + Math.floor(rand() * 3) : 12 + Math.floor(rand() * 4), Math.floor(rand() * 60), 0, 0);
+      sessions.push({
+        id: sampleId(10_000 + ++n),
+        patientId: DEMO_PATIENT_ID,
+        slot,
+        durationSec: 220 + Math.floor(rand() * 100),
+        score,
+        symmetry,
+        results,
+        isSample: true,
+        createdAt,
+      });
+    }
+  }
+  return sessions;
+}
+
 export async function seedIfEmpty(db: Db) {
   await db.insert(patients).values(DEMO_PATIENT).onConflictDoNothing();
   await db.insert(exercises).values(EXERCISES).onConflictDoNothing();
@@ -99,5 +158,47 @@ export async function seedIfEmpty(db: Db) {
     .limit(1);
   if (existing.length === 0) {
     await db.insert(attempts).values(buildSampleAttempts(new Date())).onConflictDoNothing();
+  }
+
+  const existingFace = await db
+    .select({ id: faceSessions.id })
+    .from(faceSessions)
+    .where(eq(faceSessions.patientId, DEMO_PATIENT_ID))
+    .limit(1);
+  if (existingFace.length === 0) {
+    const sessions = buildSampleFaceSessions(new Date());
+    await db.insert(faceSessions).values(sessions).onConflictDoNothing();
+    // Reports for the three most recent sample sessions, so the doctor inbox is not empty.
+    const recent = sessions.slice(-3);
+    await db
+      .insert(reports)
+      .values(
+        recent.map((s, i) => {
+          const sameDay = sessions.filter((x) => x.createdAt!.toDateString() === s.createdAt!.toDateString());
+          return {
+            id: sampleId(20_000 + i),
+            patientId: DEMO_PATIENT_ID,
+            kind: "face_session" as const,
+            title: reportTitle({ slot: s.slot, createdAt: s.createdAt! }),
+            body: `Namuna maʼlumot. ${ruleBasedDoctorReport({
+              patientName: DEMO_PATIENT.fullName.replace(" (namuna bemor)", ""),
+              slot: s.slot,
+              durationSec: s.durationSec,
+              score: s.score,
+              symmetry: s.symmetry ?? null,
+              results: s.results,
+              sessionsToday: sameDay.indexOf(s) + 1,
+              createdAt: s.createdAt!,
+              previousSymmetry: null,
+            })}`,
+            author: "rules",
+            faceSessionId: s.id,
+            isSample: true,
+            readAt: i < 2 ? s.createdAt : null,
+            createdAt: s.createdAt,
+          };
+        }),
+      )
+      .onConflictDoNothing();
   }
 }

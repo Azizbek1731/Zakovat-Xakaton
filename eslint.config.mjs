@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Python speech service (its virtualenv ships third-party JS).
     "speech-service/**",
+    // MediaPipe runtime copied from node_modules on postinstall.
+    "public/mediapipe/**",
   ]),
 ]);
 
