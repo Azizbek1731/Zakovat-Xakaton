@@ -29,6 +29,19 @@ export const FEEDBACK = {
 } as const;
 
 /**
+ * Voice-call phrases. The short acknowledgements play the moment the patient
+ * stops talking, so the call never falls silent while the reply is prepared.
+ */
+export const CALL_PHRASES = {
+  ack1: "Ha, tushundim.",
+  ack2: "Eshitdim.",
+  // "Bir soniya." and "Bir daqiqa." came out slurred in every Navoiy tone
+  // (round-trip check 40–55), so only the two clear acknowledgements are used.
+  again: "Kechirasiz, yaxshi eshitmadim. Yana bir bor ayting.",
+  bye: "Suhbat uchun rahmat. Sogʻ boʻling!",
+} as const;
+
+/**
  * The TTS endpoint only speaks phrases listed here, never arbitrary text,
  * so the public demo cannot be used as a free speech API on our key.
  */
@@ -38,6 +51,7 @@ export function resolvePhrase(id: string): string | null {
   if (kind === "ex") return EXERCISES.find((e) => e.id === key)?.target ?? null;
   if (kind === "card") return COMM_CARDS.find((c) => c.id === key)?.text ?? null;
   if (kind === "fb") return FEEDBACK[key as keyof typeof FEEDBACK] ?? null;
+  if (kind === "call") return CALL_PHRASES[key as keyof typeof CALL_PHRASES] ?? null;
   if (kind === "face") return FACE_EXERCISES.find((e) => e.id === key)?.instruction ?? null;
   if (kind === "fc") return FACE_CUES[key as keyof typeof FACE_CUES] ?? null;
   return null;

@@ -7,6 +7,7 @@ import { useSpeaker } from "@/lib/audio/use-speaker";
 import { useWavRecorder } from "@/lib/audio/use-wav-recorder";
 import { cn } from "@/lib/cn";
 import { FEEDBACK } from "@/lib/phrases";
+import { VoiceCall } from "./voice-call";
 
 type Message = {
   id: string;
@@ -32,6 +33,7 @@ export function CompanionChat() {
   const [thinking, setThinking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [alert, setAlert] = useState(false);
+  const [calling, setCalling] = useState(false);
   const { speak, speakText, stop, active } = useSpeaker();
   const recorder = useWavRecorder();
   const endRef = useRef<HTMLDivElement>(null);
@@ -100,11 +102,23 @@ export function CompanionChat() {
         <span className="grid size-10 place-items-center rounded-full bg-grad-brand text-white">
           <Bot className="size-5" aria-hidden />
         </span>
-        <div>
+        <div className="flex-1">
           <div className="font-semibold">NeuroAI hamroh</div>
           <div className="text-xs text-muted">GPT matn yozadi, Navoiy oʻzbekcha oʻqib beradi</div>
         </div>
+        <Button onClick={() => { stop(); setCalling(true); }} aria-label="Ovozli qoʻngʻiroqni boshlash">
+          <Phone className="size-4" aria-hidden /> <span className="hidden sm:inline">Ovozli qoʻngʻiroq</span>
+        </Button>
       </div>
+
+      {calling ? (
+        <VoiceCall
+          history={messages.map(({ role, content }) => ({ role, content }))}
+          onTurn={(turn) => setMessages((m) => [...m, { id: crypto.randomUUID(), ...turn }])}
+          onAlert={() => setAlert(true)}
+          onClose={() => setCalling(false)}
+        />
+      ) : null}
 
       {alert ? (
         <div role="alert" className="flex items-center justify-between gap-3 bg-bad px-5 py-3 text-white dark:text-[#11121a]">

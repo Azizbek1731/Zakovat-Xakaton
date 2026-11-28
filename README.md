@@ -11,7 +11,7 @@ Bemor rasmga qarab soʻzni aytadi yoki iborani takrorlaydi. AI aytilganni matnga
 | `/bemor` | Nutq mashqi: tinglash → aytish → ball |
 | `/yuz` | Yuz mashqlari (kuniga 2 marta): kamera, ovozli yoʻriqnoma, simmetriya, vrachga avtomatik hisobot |
 | `/kartalar` | Muloqot kartalari: bosilganda ibora ovoz chiqarib aytiladi |
-| `/hamroh` | AI hamroh: GPT matn yozadi, Navoiy oʻqiydi; xavfli belgida 103 ogohlantirishi |
+| `/hamroh` | AI hamroh: yozma suhbat va **ovozli qoʻngʻiroq** (qoʻlsiz, telefondagidek); GPT matn yozadi, Navoiy oʻqiydi; xavfli belgida 103 ogohlantirishi |
 | `/oila` | Bugungi urinishlar, AI bahosini tasdiqlash, AI xulosa, muloqot maslahatlari |
 | `/vrach` | 14 kunlik dinamika, rioya, AI–oila mosligi, ogohlantirishlar, vrach uchun AI xulosa |
 
@@ -41,6 +41,14 @@ npm run tts:pregen
 
 Fayllar `public/audio/tts/` ga yoziladi va sayt ularni darhol ijro etadi. Shu tufayli Vercel'dagi saytda ham, servis ishlamasa ham, bu iboralar Navoiy ovozida eshitiladi. AI yozgan dinamik matnlar uchun servis ishlab turishi kerak.
 
+Apple M4 CPU'da Navoiy 1 soniya audio uchun ~3,5–4 soniya sarflaydi (bitta soʻz ham kamida ~4 s), ~5 GB RAM oladi. Shuning uchun AI hamroh javobi matn sifatida darhol chiqadi, ovozi esa bir necha soniyadan keyin keladi.
+
+Yaratilgan ovozlarni avtomatik tekshirish: har bir fayl qayta matnga oʻgiriladi va asl ibora bilan solishtiriladi. Past ball olganlarini quloq bilan eshitib koʻring:
+
+```bash
+npm run tts:check
+```
+
 ### Kalitlar (`.env.local`)
 
 | Oʻzgaruvchi | Nima uchun |
@@ -59,6 +67,14 @@ Fayllar `public/audio/tts/` ga yoziladi va sayt ularni darhol ijro etadi. Shu tu
 - **PostgreSQL**: lokalda PGlite, productionda Neon; **Drizzle ORM** va SQL migratsiyalar
 - **Ovoz**: brauzerda yozish → 16 kHz WAV → STT (Gemini / OpenAI / Aisha) → ball; **Navoiy TTS** (lokal servis) yoki Aisha
 - **Matn**: OpenAI Responses API (`gpt-5.4`; `OPENAI_MODEL` bilan oʻzgartiriladi)
+
+## Ovozli qoʻngʻiroq qanday ishlaydi
+
+- «Ovozli qoʻngʻiroq» tugmasi bosilgach tugma kerak emas: brauzer mikrofonni doimiy tinglaydi, gap qachon boshlanib qachon tugaganini oʻzi aniqlaydi (`src/lib/audio/voice-activity.ts`, xona shovqiniga moslashadigan energiya detektori). Afaziyali nutq sekin boʻlgani uchun gap 1,4 soniya jimlikdan keyin tugagan hisoblanadi.
+- Gap tugashi bilan darhol «Ha, tushundim» / «Eshitdim» eshitiladi (oldindan yaratilgan), shu vaqtda nutq matnga oʻgiriladi va GPT bitta qisqa gap bilan javob yozadi.
+- Javob gaplarga boʻlinadi: birinchi gap Navoiy'da tayyor boʻlishi bilan ijro etiladi, keyingisi shu vaqtda tayyorlanadi.
+- Hamroh gapirayotganda bemor gapirsa, u toʻxtaydi va tinglaydi (aks-sado chiqmasligi uchun bu paytda sezgirlik pasaytiriladi). Mikrofonni oʻchirish, gapini boʻlish va tugatish tugmalari bor; ekranda subtitr koʻrinadi.
+- **Kechikish:** Apple M4 CPU'da bitta javob gapi Navoiy'da ~8–12 soniyada tayyor boʻladi, shuning uchun hozircha bu real vaqt emas. GPU serverda Navoiy ~1 soniyada ishlaydi.
 
 ## Yuz mashqlari qanday ishlaydi
 

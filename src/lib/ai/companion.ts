@@ -10,6 +10,23 @@ Rules:
 - Never diagnose, never suggest, change or dose medication, never give treatment instructions. For any medical question say to ask their vrach or logoped.
 - If the message mentions sudden face drooping, arm or leg weakness, sudden worsening of speech, a severe sudden headache, fainting, chest pain, a fall with injury, or thoughts of self-harm, tell them to call 103 immediately.`;
 
+/** Extra rules for the hands-free voice call, where every word costs speaking time. */
+export const CALL_INSTRUCTIONS = `
+This is a live voice call, not a chat. Reply with ONE short sentence of at most 10 words, optionally followed by one very short question. Never repeat the greeting. If what you heard looks garbled or makes no sense, kindly ask them to say it again.`;
+
+/**
+ * Splits a reply into sentences so the client can voice the first sentence
+ * while the next one is still being synthesized.
+ */
+export function splitSentences(text: string, max = 4): string[] {
+  const parts = text
+    .split(/(?<=[.!?…])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (parts.length <= max) return parts;
+  return [...parts.slice(0, max - 1), parts.slice(max - 1).join(" ")];
+}
+
 /**
  * Deterministic safety net on top of the model instructions: a few emergency
  * phrases always trigger the 103 alert, whatever the model says.

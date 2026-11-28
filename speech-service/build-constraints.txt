@@ -1,0 +1,2 @@
+# openai-whisper / pyworld sdists still import pkg_resources in setup.py
+setuptools<70

@@ -21,6 +21,20 @@ export async function toWav16k(recording: Blob): Promise<Blob> {
   }
 }
 
+/** Raw microphone PCM (any sample rate) → 16 kHz mono 16-bit WAV. */
+export async function pcmToWav16k(samples: Float32Array, sampleRate: number): Promise<Blob> {
+  const frames = Math.max(1, Math.ceil((samples.length / sampleRate) * TARGET_RATE));
+  const offline = new OfflineAudioContext(1, frames, TARGET_RATE);
+  const buffer = offline.createBuffer(1, samples.length, sampleRate);
+  buffer.copyToChannel(samples as Float32Array<ArrayBuffer>, 0);
+  const source = offline.createBufferSource();
+  source.buffer = buffer;
+  source.connect(offline.destination);
+  source.start();
+  const rendered = await offline.startRendering();
+  return encodeWav(rendered.getChannelData(0), TARGET_RATE);
+}
+
 function encodeWav(samples: Float32Array, sampleRate: number): Blob {
   const buffer = new ArrayBuffer(44 + samples.length * 2);
   const view = new DataView(buffer);

@@ -10,7 +10,7 @@ import { mkdir, writeFile, access } from "node:fs/promises";
 import path from "node:path";
 import { EXERCISES } from "@/db/seed";
 import { FACE_CUES, FACE_EXERCISES } from "@/lib/face/exercises";
-import { COMM_CARDS, FEEDBACK } from "@/lib/phrases";
+import { CALL_PHRASES, COMM_CARDS, FEEDBACK } from "@/lib/phrases";
 
 const SERVICE = process.env.SPEECH_SERVICE_URL || "http://127.0.0.1:8008";
 const OUT_DIR = path.join(process.cwd(), "public", "audio", "tts");
@@ -21,6 +21,7 @@ const phrases: { id: string; file: string; text: string }[] = [
   ...EXERCISES.map((e) => ({ id: `ex:${e.id}`, file: `ex-${e.id}.wav`, text: e.target })),
   ...COMM_CARDS.map((c) => ({ id: `card:${c.id}`, file: `card-${c.id}.wav`, text: c.text })),
   ...Object.entries(FEEDBACK).map(([key, text]) => ({ id: `fb:${key}`, file: `fb-${key}.wav`, text })),
+  ...Object.entries(CALL_PHRASES).map(([key, text]) => ({ id: `call:${key}`, file: `call-${key}.wav`, text })),
   ...FACE_EXERCISES.map((e) => ({ id: `face:${e.id}`, file: `face-${e.id}.wav`, text: e.instruction })),
   ...Object.entries(FACE_CUES).map(([key, text]) => ({ id: `fc:${key}`, file: `fc-${key}.wav`, text })),
 ];
