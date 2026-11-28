@@ -70,8 +70,10 @@ npm run tts:check
 
 ## Ovozli qoʻngʻiroq qanday ishlaydi
 
-- «Ovozli qoʻngʻiroq» tugmasi bosilgach tugma kerak emas: brauzer mikrofonni doimiy tinglaydi, gap qachon boshlanib qachon tugaganini oʻzi aniqlaydi (`src/lib/audio/voice-activity.ts`, xona shovqiniga moslashadigan energiya detektori). Afaziyali nutq sekin boʻlgani uchun gap 1,4 soniya jimlikdan keyin tugagan hisoblanadi.
-- Gap tugashi bilan darhol «Ha, tushundim» / «Eshitdim» eshitiladi (oldindan yaratilgan), shu vaqtda nutq matnga oʻgiriladi va GPT bitta qisqa gap bilan javob yozadi.
+- «Ovozli qoʻngʻiroq» tugmasi bosilgach tugma kerak emas: brauzer mikrofonni doimiy tinglaydi, gap qachon boshlanib qachon tugaganini oʻzi aniqlaydi (`src/lib/audio/voice-activity.ts`). Birinchi soniyada xona shovqini (televizor, ventilyator) oʻlchanadi, chegara shunga moslashadi.
+- **Kutish vaqti** qoʻngʻiroq ekranida tanlanadi: Qisqa 1,5 s · Oʻrtacha 2,5 s (standart) · Uzoq 3,5 s. Shuncha jimlikdan keyingina gap tugagan hisoblanadi; pauza paytida «Davom etsangiz, tinglayman…» chizigʻi toʻlib boradi.
+- **Davom ettirish:** javob tayyorlanayotganda bemor gapni davom ettirsa, ikkala boʻlak bitta yozuvga qoʻshilib qayta yuboriladi — gap uzilib qolmaydi. Yoʻtal kabi qisqa tovushlar eʼtiborsiz qoldiriladi.
+- Gap tugagach 0,9 soniyadan keyin «Ha, tushundim» / «Eshitdim» eshitiladi (bemor davom etsa bekor qilinadi); shu vaqtda nutq matnga oʻgiriladi va GPT bitta qisqa gap bilan javob yozadi.
 - Javob gaplarga boʻlinadi: birinchi gap Navoiy'da tayyor boʻlishi bilan ijro etiladi, keyingisi shu vaqtda tayyorlanadi.
 - Hamroh gapirayotganda bemor gapirsa, u toʻxtaydi va tinglaydi (aks-sado chiqmasligi uchun bu paytda sezgirlik pasaytiriladi). Mikrofonni oʻchirish, gapini boʻlish va tugatish tugmalari bor; ekranda subtitr koʻrinadi.
 - **Kechikish:** Apple M4 CPU'da bitta javob gapi Navoiy'da ~8–12 soniyada tayyor boʻladi, shuning uchun hozircha bu real vaqt emas. GPU serverda Navoiy ~1 soniyada ishlaydi.
