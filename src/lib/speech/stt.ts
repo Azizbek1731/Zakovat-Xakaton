@@ -49,12 +49,15 @@ async function transcribeWithGemini(wav: ArrayBuffer): Promise<string> {
 
 async function transcribeWithOpenAI(wav: ArrayBuffer): Promise<string> {
   const file = await toFile(Buffer.from(wav), "attempt.wav", { type: "audio/wav" });
+  const model = process.env.OPENAI_STT_MODEL || "gpt-4o-transcribe";
+  // gpt-transcribe accepts a list of language hints. The gpt-4o transcribe family
+  // rejects the "uz" code, so the language is named in the prompt instead
+  // (the prompt never contains the exercise's target word).
+  const languageHint = model.startsWith("gpt-transcribe")
+    ? { languages: ["uz"] }
+    : { prompt: "Oʻzbek tilidagi nutq. Lotin yozuvida, aytilganidek yozing." };
   const result = await getOpenAI().audio.transcriptions.create(
-    {
-      model: process.env.OPENAI_STT_MODEL || "gpt-transcribe",
-      file,
-      languages: ["uz"],
-    },
+    { model, file, ...languageHint },
     { timeout: 30_000 },
   );
   return (result.text ?? "").trim();

@@ -11,8 +11,12 @@ export function getOpenAI(): OpenAI {
   return client;
 }
 
-/** Text model for companion replies and summaries; override with OPENAI_MODEL. */
-export const TEXT_MODEL = process.env.OPENAI_MODEL || "gpt-5.4-mini";
+/**
+ * Text model for companion replies and summaries; override with OPENAI_MODEL.
+ * gpt-5.4 gave the fastest and most natural short Uzbek replies of the models
+ * available to the team's key (compared against gpt-5.6-luna/terra, gpt-4o-mini).
+ */
+export const TEXT_MODEL = process.env.OPENAI_MODEL || "gpt-5.4";
 
 /** One-shot text generation through the Responses API. */
 export async function generateText({
