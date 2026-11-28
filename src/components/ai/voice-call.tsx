@@ -37,20 +37,29 @@ const STATUS: Record<CallState, string> = {
   error: "Ulanib boʻlmadi",
 };
 
-/** Plays clips one after another; stop() interrupts the current clip. */
+/**
+ * Plays clips one after another; stop() interrupts the current clip.
+ * Reports when our own audio starts and stops, because the microphone must
+ * not mistake the companion's voice (echo from the speakers) for the patient.
+ */
 class Player {
   private audio: HTMLAudioElement | null = null;
   private finish: (() => void) | null = null;
+
+  constructor(private readonly onPlayingChange: (playing: boolean) => void) {}
 
   play(src: string): Promise<"ended" | "stopped" | "failed"> {
     this.stop();
     return new Promise((resolve) => {
       const audio = new Audio(src);
       this.audio = audio;
+      this.onPlayingChange(true);
       const done = (result: "ended" | "stopped" | "failed") => {
         if (this.audio === audio) {
           this.audio = null;
           this.finish = null;
+          // A short tail, so the end of the clip still echoing in the room is not heard as speech.
+          window.setTimeout(() => !this.audio && this.onPlayingChange(false), 250);
         }
         resolve(result);
       };
@@ -77,6 +86,17 @@ async function synthesize(text: string, token: string): Promise<string | null> {
   return URL.createObjectURL(await response.blob());
 }
 
+const BARGE_IN_KEY = "neuroai.call.bargeIn";
+
+/** Barge-in (talking over the companion) is only safe with headphones, so it is opt-in. */
+function loadBargeIn(): boolean {
+  try {
+    return window.localStorage.getItem(BARGE_IN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 function loadPatience(): PatienceId {
   try {
     const saved = window.localStorage.getItem(PATIENCE_KEY);
@@ -93,7 +113,9 @@ function loadPatience(): PatienceId {
  * - A pause shorter than the chosen patience never ends the turn.
  * - Speaking again while the reply is being prepared continues the same
  *   sentence: both parts are stitched into one recording.
- * - Speaking while the companion talks interrupts it.
+ * - The microphone is off while the companion's own audio plays, so its voice
+ *   echoing from the speakers cannot interrupt it. With headphones, barge-in
+ *   can be turned on to talk over it; the "interrupt" button always works.
  */
 export function VoiceCall({
   history,
@@ -108,6 +130,7 @@ export function VoiceCall({
 }) {
   const [state, setStateValue] = useState<CallState>("connecting");
   const [muted, setMuted] = useState(false);
+  const [bargeIn, setBargeIn] = useState(loadBargeIn);
   const [patience, setPatience] = useState<PatienceId>(loadPatience);
   const [caption, setCaption] = useState<Turn | null>({ role: "assistant", content: FEEDBACK.greeting });
   const [seconds, setSeconds] = useState(0);
@@ -116,6 +139,8 @@ export function VoiceCall({
 
   const stateRef = useRef<CallState>("connecting");
   const mutedRef = useRef(false);
+  const playingRef = useRef(false);
+  const bargeInRef = useRef(false);
   const historyRef = useRef<Turn[]>(history);
   const vadRef = useRef<VoiceActivityRecorder | null>(null);
   const playerRef = useRef<Player | null>(null);
@@ -135,22 +160,44 @@ export function VoiceCall({
     onAlertRef.current = onAlert;
   }, [onTurn, onAlert]);
 
-  const player = useCallback(() => (playerRef.current ??= new Player()), []);
+  /**
+   * One place decides how the microphone listens:
+   * - muted → off;
+   * - our own audio playing → off, unless barge-in is enabled (headphones), then guarded;
+   * - reply being prepared → "wary", so a patient who continues after a pause is heard;
+   * - otherwise full sensitivity.
+   */
+  const syncVad = useCallback(() => {
+    const vad = vadRef.current;
+    if (!vad) return;
+    const s = stateRef.current;
+    const playing = playingRef.current;
+    vad.setPaused(mutedRef.current || (playing && !bargeInRef.current));
+    vad.setMode(playing ? "guarded" : s === "transcribing" || s === "thinking" ? "wary" : "normal");
+  }, []);
+
+  const player = useCallback(
+    () =>
+      (playerRef.current ??= new Player((playing) => {
+        playingRef.current = playing;
+        syncVad();
+      })),
+    [syncVad],
+  );
 
   const cancelAck = useCallback(() => {
     if (ackTimerRef.current) window.clearTimeout(ackTimerRef.current);
     ackTimerRef.current = null;
   }, []);
 
-  const setState = useCallback((s: CallState) => {
-    stateRef.current = s;
-    setStateValue(s);
-    // Full sensitivity while waiting for the patient, a milder bar while the reply is
-    // prepared (they may continue the sentence), guarded while the companion talks.
-    vadRef.current?.setMode(
-      s === "listening" || s === "hearing" ? "normal" : s === "transcribing" || s === "thinking" ? "wary" : "guarded",
-    );
-  }, []);
+  const setState = useCallback(
+    (s: CallState) => {
+      stateRef.current = s;
+      setStateValue(s);
+      syncVad();
+    },
+    [syncVad],
+  );
 
   /** Voices the reply sentence by sentence, preparing the next while the current one plays. */
   const speakReply = useCallback(
@@ -226,7 +273,9 @@ export function VoiceCall({
         setAlert(true);
         onAlertRef.current();
       }
-      await speakReply(data.parts?.length ? data.parts : [{ text: data.reply, token: data.token }], turn);
+      // One synthesis for the whole (one-sentence) reply: voicing it in pieces left a
+      // gap of several seconds mid-reply while Navoiy prepared the next piece on CPU.
+      await speakReply([{ text: data.reply, token: data.token }], turn);
     },
     [cancelAck, player, setState, speakReply],
   );
@@ -303,7 +352,6 @@ export function VoiceCall({
       }
       if (cancelled) return vad.stop();
       vadRef.current = vad;
-      vad.setPaused(mutedRef.current);
       setState("speaking");
       await player().play(phraseUrl("fb:greeting"));
       if (!cancelled && stateRef.current === "speaking") setState("listening");
@@ -323,8 +371,12 @@ export function VoiceCall({
 
   useEffect(() => {
     mutedRef.current = muted;
-    vadRef.current?.setPaused(muted);
-  }, [muted]);
+    bargeInRef.current = bargeIn;
+    syncVad();
+    try {
+      window.localStorage.setItem(BARGE_IN_KEY, bargeIn ? "1" : "0");
+    } catch {}
+  }, [muted, bargeIn, syncVad]);
 
   useEffect(() => {
     vadRef.current?.setSilenceMs(PATIENCE.find((p) => p.id === patience)!.ms);
@@ -370,6 +422,10 @@ export function VoiceCall({
             ))}
           </div>
         </div>
+        <label className="flex cursor-pointer items-center gap-2 text-xs text-white/75">
+          <input type="checkbox" checked={bargeIn} onChange={(e) => setBargeIn(e.target.checked)} className="size-4 accent-[#e0457f]" />
+          Quloqchin taqdim — hamroh gapirayotganda gapirib uni toʻxtata olay
+        </label>
       </div>
 
       <div className="flex flex-col items-center">
@@ -386,7 +442,7 @@ export function VoiceCall({
           </span>
         </div>
         <div className="mt-6 text-xl font-semibold" aria-live="polite">
-          {muted ? "Mikrofon oʻchirilgan" : STATUS[state]}
+          {muted ? "Mikrofon oʻchirilgan" : speaking && !bargeIn ? "Gapiryapti — tugashini kuting" : STATUS[state]}
         </div>
         <div className="mt-3 w-56 opacity-0 transition-opacity" aria-hidden>
           <div className="text-center text-xs text-white/70">Davom etsangiz, tinglayman…</div>

@@ -32,6 +32,7 @@ Model ishga tushishda bir marta yuklanadi: importlar ~8 s, model ~15–18 s, sin
 | `NAVOIY_SEED` | `1986` | Har soʻrovda bir xil natija uchun seed |
 | `NAVOIY_THREADS` | `6` | CPU oqimlari soni (M4 da 6 va 10 bir xil tez) |
 | `NAVOIY_WARMUP` | `1` | `0` boʻlsa, ishga tushishdagi sinov sintezi oʻtkazib yuboriladi |
+| `NAVOIY_FLOW_STEPS` | `5` | Ovoz modeli (flow matching) qadamlari. CosyVoice standarti 10; M4 da 5 qadam ~26% tezroq, tushunarlilik deyarli bir xil (95 va 97). Doimiy iboralarni oldindan yaratishda `10` qoʻying |
 
 ## Endpointlar
 
