@@ -7,6 +7,7 @@ import { useSpeaker } from "@/lib/audio/use-speaker";
 import { useWavRecorder } from "@/lib/audio/use-wav-recorder";
 import { cn } from "@/lib/cn";
 import { FEEDBACK } from "@/lib/phrases";
+import { LiveCall } from "./live-call";
 import { VoiceCall } from "./voice-call";
 
 type Message = {
@@ -33,7 +34,8 @@ export function CompanionChat() {
   const [thinking, setThinking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [alert, setAlert] = useState(false);
-  const [calling, setCalling] = useState(false);
+  /** "live": real-time Gemini call; "classic": transcribe → GPT → TTS fallback without a Gemini key. */
+  const [calling, setCalling] = useState<"live" | "classic" | null>(null);
   const { speak, speakText, stop, active } = useSpeaker();
   const recorder = useWavRecorder();
   const endRef = useRef<HTMLDivElement>(null);
@@ -106,17 +108,26 @@ export function CompanionChat() {
           <div className="font-semibold">NeuroAI hamroh</div>
           <div className="text-xs text-muted">GPT matn yozadi, AI oʻzbekcha ovozda oʻqib beradi</div>
         </div>
-        <Button onClick={() => { stop(); setCalling(true); }} aria-label="Ovozli qoʻngʻiroqni boshlash">
+        <Button onClick={() => { stop(); setCalling("live"); }} aria-label="Ovozli qoʻngʻiroqni boshlash">
           <Phone className="size-4" aria-hidden /> <span className="hidden sm:inline">Ovozli qoʻngʻiroq</span>
         </Button>
       </div>
 
-      {calling ? (
+      {calling === "live" ? (
+        <LiveCall
+          history={messages.map(({ role, content }) => ({ role, content }))}
+          onTurn={(turn) => setMessages((m) => [...m, { id: crypto.randomUUID(), ...turn }])}
+          onAlert={() => setAlert(true)}
+          onClose={() => setCalling(null)}
+          onFallback={() => setCalling("classic")}
+        />
+      ) : null}
+      {calling === "classic" ? (
         <VoiceCall
           history={messages.map(({ role, content }) => ({ role, content }))}
           onTurn={(turn) => setMessages((m) => [...m, { id: crypto.randomUUID(), ...turn }])}
           onAlert={() => setAlert(true)}
-          onClose={() => setCalling(false)}
+          onClose={() => setCalling(null)}
         />
       ) : null}
 

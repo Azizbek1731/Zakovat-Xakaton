@@ -73,6 +73,10 @@ npm run tts:check
 
 ## Ovozli qoʻngʻiroq qanday ishlaydi
 
+**Real vaqt rejimi (asosiy, `GEMINI_API_KEY` boʻlsa):** Gemini Live API (`gemini-3.8-live`). Brauzer mikrofonni 16 kHz oqim bilan yuboradi, model oʻzbekcha ovozli javobni oqim bilan qaytaradi — **javob bemor gapirib boʻlgach ~1–1,7 soniyada** boshlanadi (oddiy rejimda ~10 s). Gap tugashini server aniqlaydi (tanlangan kutish vaqti bilan), subtitrlar modelning oʻz transkripsiyasidan (`uz-UZ` va oʻzbekcha soʻzlar roʻyxati bilan). API kalit brauzerga berilmaydi: `/api/live/token` bir martalik vaqtinchalik token yaratadi, hamroh qoidalari, ovoz va kutish vaqti token ichiga qulflanadi. Xavfli belgilar (insult, yiqilish) bemorning transkripsiyasida tekshiriladi va 103 ogohlantirishi chiqadi. Gemini kaliti boʻlmasa, quyidagi oddiy rejim avtomatik ishlaydi.
+
+**Oddiy rejim (zaxira):**
+
 - «Ovozli qoʻngʻiroq» tugmasi bosilgach tugma kerak emas: brauzer mikrofonni doimiy tinglaydi, gap qachon boshlanib qachon tugaganini oʻzi aniqlaydi (`src/lib/audio/voice-activity.ts`). Birinchi soniyada xona shovqini (televizor, ventilyator) oʻlchanadi, chegara shunga moslashadi.
 - **Kutish vaqti** qoʻngʻiroq ekranida tanlanadi: Qisqa 1,5 s · Oʻrtacha 2,5 s (standart) · Uzoq 3,5 s. Shuncha jimlikdan keyingina gap tugagan hisoblanadi; pauza paytida «Davom etsangiz, tinglayman…» chizigʻi toʻlib boradi.
 - **Davom ettirish:** javob tayyorlanayotganda bemor gapni davom ettirsa, ikkala boʻlak bitta yozuvga qoʻshilib qayta yuboriladi — gap uzilib qolmaydi. Yoʻtal kabi qisqa tovushlar eʼtiborsiz qoldiriladi.

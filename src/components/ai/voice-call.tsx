@@ -1,14 +1,21 @@
 "use client";
 
-import { Bot, Hand, LoaderCircle, Mic, MicOff, Phone, PhoneOff } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import manifest from "@/lib/tts-manifest.json";
 import { concatPcm, VoiceActivityRecorder, type Utterance } from "@/lib/audio/voice-activity";
 import { pcmToWav16k } from "@/lib/audio/wav";
-import { cn } from "@/lib/cn";
 import { FEEDBACK } from "@/lib/phrases";
 
-type Turn = { role: "user" | "assistant"; content: string };
+import {
+  CallScreen,
+  loadBargeIn,
+  loadPatience,
+  patienceMs,
+  saveBargeIn,
+  savePatience,
+  type CallTurn as Turn,
+  type PatienceId,
+} from "./call-screen";
 type CallState = "connecting" | "listening" | "hearing" | "transcribing" | "thinking" | "voicing" | "speaking" | "error";
 
 const PRERENDERED = manifest as Record<string, string>;
@@ -16,15 +23,6 @@ const phraseUrl = (id: string) => PRERENDERED[id] ?? `/api/tts?id=${encodeURICom
 const ACKS = ["call:ack1", "call:ack2"];
 /** The acknowledgement waits this long, so a speaker who only paused is not talked over. */
 const ACK_DELAY_MS = 900;
-
-/** How long a pause must last before the turn is considered finished. */
-const PATIENCE = [
-  { id: "short", label: "Qisqa", ms: 1500 },
-  { id: "medium", label: "Oʻrtacha", ms: 2500 },
-  { id: "long", label: "Uzoq", ms: 3500 },
-] as const;
-type PatienceId = (typeof PATIENCE)[number]["id"];
-const PATIENCE_KEY = "neuroai.call.patience";
 
 const STATUS: Record<CallState, string> = {
   connecting: "Ulanmoqda…",
@@ -84,25 +82,6 @@ async function synthesize(text: string, token: string): Promise<string | null> {
   }).catch(() => null);
   if (!response?.ok) return null;
   return URL.createObjectURL(await response.blob());
-}
-
-const BARGE_IN_KEY = "neuroai.call.bargeIn";
-
-/** Barge-in (talking over the companion) is only safe with headphones, so it is opt-in. */
-function loadBargeIn(): boolean {
-  try {
-    return window.localStorage.getItem(BARGE_IN_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function loadPatience(): PatienceId {
-  try {
-    const saved = window.localStorage.getItem(PATIENCE_KEY);
-    if (PATIENCE.some((p) => p.id === saved)) return saved as PatienceId;
-  } catch {}
-  return "medium";
 }
 
 /**
@@ -337,7 +316,7 @@ export function VoiceCall({
           }
         },
       },
-      { silenceMs: PATIENCE.find((p) => p.id === loadPatience())!.ms },
+      { silenceMs: patienceMs(loadPatience()) },
     );
 
     (async () => {
@@ -373,16 +352,12 @@ export function VoiceCall({
     mutedRef.current = muted;
     bargeInRef.current = bargeIn;
     syncVad();
-    try {
-      window.localStorage.setItem(BARGE_IN_KEY, bargeIn ? "1" : "0");
-    } catch {}
+    saveBargeIn(bargeIn);
   }, [muted, bargeIn, syncVad]);
 
   useEffect(() => {
-    vadRef.current?.setSilenceMs(PATIENCE.find((p) => p.id === patience)!.ms);
-    try {
-      window.localStorage.setItem(PATIENCE_KEY, patience);
-    } catch {}
+    vadRef.current?.setSilenceMs(patienceMs(patience));
+    savePatience(patience);
   }, [patience]);
 
   useEffect(() => {
@@ -401,113 +376,26 @@ export function VoiceCall({
   const busy = state === "transcribing" || state === "thinking" || state === "voicing";
   const speaking = state === "speaking";
   const listening = state === "listening" || state === "hearing";
-  const time = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
-
   return (
-    <div role="dialog" aria-modal aria-label="Ovozli qoʻngʻiroq"
-      className="fixed inset-0 z-50 flex flex-col items-center justify-between overflow-y-auto bg-[linear-gradient(160deg,#2a1838_0%,#3b1d4e_45%,#1d1430_100%)] px-6 py-8 text-white">
-      <div className="flex w-full max-w-xl flex-col items-center gap-4">
-        <div className="text-center">
-          <div className="text-sm font-medium text-white/70">NeuroAI hamroh · ovozli qoʻngʻiroq</div>
-          <div className="mt-1 font-mono text-lg tabular-nums text-white/90">{time}</div>
-        </div>
-        <div className="flex items-center gap-2 text-xs text-white/70">
-          <span>Kutish vaqti:</span>
-          <div role="radiogroup" aria-label="Gap tugadi deb hisoblashdan oldin kutish" className="flex rounded-full bg-white/10 p-0.5">
-            {PATIENCE.map((p) => (
-              <button key={p.id} type="button" role="radio" aria-checked={patience === p.id} onClick={() => setPatience(p.id)}
-                className={cn("rounded-full px-3 py-1 font-semibold transition-colors", patience === p.id ? "bg-white text-[#2a1838]" : "text-white/80 hover:text-white")}>
-                {p.label} <span className="font-normal opacity-70">{(p.ms / 1000).toLocaleString("uz")} s</span>
-              </button>
-            ))}
-          </div>
-        </div>
-        <label className="flex cursor-pointer items-center gap-2 text-xs text-white/75">
-          <input type="checkbox" checked={bargeIn} onChange={(e) => setBargeIn(e.target.checked)} className="size-4 accent-[#e0457f]" />
-          Quloqchin taqdim — hamroh gapirayotganda gapirib uni toʻxtata olay
-        </label>
-      </div>
-
-      <div className="flex flex-col items-center">
-        <div className="relative grid size-56 place-items-center">
-          <span ref={ringRef} className={cn("absolute inset-6 rounded-full bg-[#e0457f]/25 transition-transform duration-75", !listening && "opacity-0")} aria-hidden />
-          {speaking ? (
-            <>
-              <span className="absolute inset-4 animate-ping rounded-full bg-[#8a4fdc]/30" aria-hidden />
-              <span className="absolute inset-10 animate-pulse rounded-full bg-[#8a4fdc]/40" aria-hidden />
-            </>
-          ) : null}
-          <span className="relative grid size-32 place-items-center rounded-full bg-grad-brand shadow-[0_20px_60px_-15px_rgb(224_69_127/0.9)]">
-            {busy ? <LoaderCircle className="size-12 animate-spin" aria-hidden /> : <Bot className="size-14" aria-hidden />}
-          </span>
-        </div>
-        <div className="mt-6 text-xl font-semibold" aria-live="polite">
-          {muted ? "Mikrofon oʻchirilgan" : speaking && !bargeIn ? "Gapiryapti — tugashini kuting" : STATUS[state]}
-        </div>
-        <div className="mt-3 w-56 opacity-0 transition-opacity" aria-hidden>
-          <div className="text-center text-xs text-white/70">Davom etsangiz, tinglayman…</div>
-          <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/15">
-            <div ref={pauseBarRef} className="h-full w-0 rounded-full bg-white/80" />
-          </div>
-        </div>
-        {error ? <div role="alert" className="mt-2 text-sm text-[#ffb3c7]">{error}</div> : null}
-      </div>
-
-      <div className="w-full max-w-xl">
-        {alert ? (
-          <a href="tel:103" className="mb-4 flex items-center justify-between rounded-2xl bg-[#d42d55] px-5 py-4 font-semibold">
-            Xavfli belgi boʻlishi mumkin — darhol 103 <Phone className="size-5" aria-hidden />
-          </a>
-        ) : null}
-        <div className="min-h-24 rounded-2xl bg-white/10 px-5 py-4 text-center backdrop-blur" aria-live="polite">
-          {caption ? (
-            <>
-              <div className="text-xs font-semibold uppercase tracking-wider text-white/60">
-                {caption.role === "user" ? "Siz" : "Hamroh"}
-              </div>
-              <div className="mt-1 text-xl leading-snug">{caption.content}</div>
-            </>
-          ) : null}
-        </div>
-
-        <div className="mt-8 flex items-center justify-center gap-6">
-          <CallButton label={muted ? "Mikrofonni yoqish" : "Mikrofonni oʻchirish"} onClick={() => setMuted((m) => !m)} active={muted}>
-            {muted ? <MicOff className="size-6" aria-hidden /> : <Mic className="size-6" aria-hidden />}
-          </CallButton>
-          <button type="button" onClick={onClose} aria-label="Qoʻngʻiroqni tugatish"
-            className="grid size-20 place-items-center rounded-full bg-[#e5484d] shadow-lg transition-transform hover:bg-[#d93d42] active:scale-95">
-            <PhoneOff className="size-8" aria-hidden />
-          </button>
-          <CallButton label="Gapini boʻlish" onClick={interrupt} disabled={!speaking && state !== "voicing"}>
-            <Hand className="size-6" aria-hidden />
-          </CallButton>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function CallButton({
-  label,
-  onClick,
-  active,
-  disabled,
-  children,
-}: {
-  label: string;
-  onClick: () => void;
-  active?: boolean;
-  disabled?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <button type="button" onClick={onClick} disabled={disabled} aria-label={label} aria-pressed={active}
-        className={cn("grid size-14 place-items-center rounded-full transition-colors disabled:opacity-35",
-          active ? "bg-white text-[#2a1838]" : "bg-white/15 hover:bg-white/25")}>
-        {children}
-      </button>
-      <span className="text-xs text-white/70">{label}</span>
-    </div>
+    <CallScreen
+      mode="ovozli qoʻngʻiroq"
+      seconds={seconds}
+      status={speaking && !bargeIn ? "Gapiryapti — tugashini kuting" : STATUS[state]}
+      visual={busy ? "busy" : speaking ? "speaking" : listening ? "listening" : "idle"}
+      ringRef={ringRef}
+      pauseBarRef={pauseBarRef}
+      error={error}
+      alert={alert}
+      caption={caption}
+      muted={muted}
+      onToggleMute={() => setMuted((m) => !m)}
+      bargeIn={bargeIn}
+      onToggleBargeIn={setBargeIn}
+      patience={patience}
+      onPatience={setPatience}
+      canInterrupt={speaking || state === "voicing"}
+      onInterrupt={interrupt}
+      onClose={onClose}
+    />
   );
 }
