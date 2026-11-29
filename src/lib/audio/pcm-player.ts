@@ -1,5 +1,7 @@
 "use client";
 
+import { getAudioContext } from "./audio-context";
+
 /**
  * Gapless playback of streamed 24 kHz 16-bit PCM chunks (Gemini Live output):
  * each chunk is scheduled right after the previous one, so speech starts with
@@ -16,8 +18,8 @@ export class PcmPlayer {
   ) {}
 
   private context() {
-    this.ctx ??= new AudioContext();
-    if (this.ctx.state === "suspended") void this.ctx.resume();
+    // The shared context was unlocked by the tap that opened the call (needed on iOS).
+    this.ctx ??= getAudioContext();
     return this.ctx;
   }
 
@@ -60,9 +62,9 @@ export class PcmPlayer {
     this.nextTime = 0;
   }
 
+  /** Stops playback; the shared context stays open for the rest of the visit. */
   close() {
     this.stop();
-    void this.ctx?.close();
     this.ctx = null;
   }
 }

@@ -33,23 +33,30 @@ async function Dashboard() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-3">
         <Card className="p-5 xl:col-span-2">
-          <div className="grid gap-6 md:grid-cols-[13rem_1fr]">
+          <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-[13rem_1fr]">
             <div className="flex flex-col">
               <h2 className="font-semibold">Haftalik natija</h2>
               <p className="text-sm text-muted">{o.patient?.fullName}</p>
-              <div className="mt-6 text-4xl font-bold tracking-tight tabular-nums">{o.avg7 ?? "—"}</div>
-              <div className="text-sm text-muted">7 kunlik oʻrtacha ball</div>
-              <div className="mt-5 text-3xl font-bold tabular-nums">{o.attempts7}</div>
-              <div className="text-sm text-muted">Haftadagi urinishlar</div>
-              <Link href="/bemor" className={`${buttonClass("primary")} mt-6 self-start`}>
+              {/* Side by side on phones, stacked beside the chart from md up. */}
+              <div className="mt-4 flex gap-8 md:mt-6 md:flex-col md:gap-5">
+                <div>
+                  <div className="text-4xl font-bold tracking-tight tabular-nums">{o.avg7 ?? "—"}</div>
+                  <div className="text-sm text-muted">7 kunlik oʻrtacha ball</div>
+                </div>
+                <div>
+                  <div className="text-4xl font-bold tabular-nums md:text-3xl">{o.attempts7}</div>
+                  <div className="text-sm text-muted">Haftadagi urinishlar</div>
+                </div>
+              </div>
+              <Link href="/bemor" className={`${buttonClass("primary")} mt-5 self-start md:mt-6`}>
                 <Mic className="size-4" aria-hidden /> Mashqni boshlash
               </Link>
             </div>
             <ProgressAreaChart points={o.daily} />
           </div>
-          <div className="mt-6 grid gap-4 border-t border-border pt-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-5 lg:grid-cols-4">
             {[
               { icon: TrendingUp, tone: "primary" as const, label: "Oldingi hafta", value: o.avgPrev7 ?? "—" },
               { icon: CalendarCheck, tone: "violet" as const, label: "Faol kunlar", value: `${o.activeDays7} / 7` },
@@ -75,7 +82,7 @@ async function Dashboard() {
         </Card>
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-4">
         <GradientStat tone="pink" label="Rioya" value={`${o.activeDays7}/7`} caption="kun mashq qilingan"
           graphic={<MiniBars values={last7.map((p) => p.count)} />} />
         <GradientStat tone="violet" label="Oʻrtacha ball" value={o.avg7 ?? "—"} caption="oxirgi 7 kun"
@@ -88,7 +95,7 @@ async function Dashboard() {
           graphic={<MiniBars values={last7.map((p) => p.avgScore ?? 0)} max={100} />} />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-3">
         <Card className="p-5">
           <CardHeader title="Soʻnggi faollik" />
           <div className="mt-5">
@@ -104,7 +111,7 @@ async function Dashboard() {
         </Card>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2 xl:grid-cols-3">
         <Card className="p-5">
           <CardHeader title="Bugungi reja" subtitle={`${plan.filter((p) => p.done).length}/${plan.length} bajarildi`} />
           <ul className="mt-4 space-y-2.5">
@@ -147,11 +154,11 @@ async function Dashboard() {
 function DashboardSkeleton() {
   return (
     <div className="flex flex-col gap-6" aria-busy>
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-3">
         <div className="h-96 animate-pulse rounded-xl bg-surface-2 xl:col-span-2" />
         <div className="h-96 animate-pulse rounded-xl bg-surface-2" />
       </div>
-      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => <div key={i} className="h-32 animate-pulse rounded-xl bg-surface-2" />)}
       </div>
     </div>

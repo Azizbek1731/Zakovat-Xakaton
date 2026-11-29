@@ -4,6 +4,7 @@ import { GoogleGenAI, type LiveConnectConfig, type LiveServerMessage, type Sessi
 import { useCallback, useEffect, useRef, useState } from "react";
 import manifest from "@/lib/tts-manifest.json";
 import { hasRedFlag } from "@/lib/ai/companion";
+import { playUrl, type Playback } from "@/lib/audio/audio-context";
 import { int16ToBase64, MicStream } from "@/lib/audio/mic-stream";
 import { PcmPlayer } from "@/lib/audio/pcm-player";
 import { FEEDBACK } from "@/lib/phrases";
@@ -66,7 +67,8 @@ export function LiveCall({
   const mutedRef = useRef(false);
   const bargeInRef = useRef(bargeIn);
   const historyRef = useRef<CallTurn[]>(history);
-  const greetingRef = useRef<HTMLAudioElement | null>(null);
+  /** The greeting clip while it plays (our own voice: the microphone sends silence meanwhile). */
+  const greetingRef = useRef<Playback | null>(null);
   const playerRef = useRef<PcmPlayer | null>(null);
   const userTextRef = useRef("");
   const assistantTextRef = useRef("");
@@ -108,7 +110,7 @@ export function LiveCall({
     // While our own voice plays through the speakers, send silence instead of
     // the microphone, so the echo is not taken for the patient (unless headphones).
     const ownAudioPlaying = () =>
-      player.isPlaying() || Boolean(greetingRef.current && !greetingRef.current.paused);
+      player.isPlaying() || Boolean(greetingRef.current);
     const mic = new MicStream(
       (pcm) => {
         if (!live) return;
@@ -216,16 +218,11 @@ export function LiveCall({
       // Greet once per call with the pre-rendered phrase (same voice), then listen.
       if (!greetedRef.current && GREETING_URL) {
         greetedRef.current = true;
-        const greeting = new Audio(GREETING_URL);
+        const greeting = playUrl(GREETING_URL);
         greetingRef.current = greeting;
         setState("speaking");
-        await greeting.play().catch(() => {});
-        await new Promise<void>((resolve) => {
-          greeting.onended = () => resolve();
-          greeting.onerror = () => resolve();
-          if (greeting.ended || greeting.paused) resolve();
-        });
-        greetingRef.current = null;
+        await greeting.done;
+        if (greetingRef.current === greeting) greetingRef.current = null;
       }
       if (!closed && stateRef.current === "speaking") setState("listening");
       if (!closed && stateRef.current === "connecting") setState("listening");
@@ -233,7 +230,7 @@ export function LiveCall({
 
     return () => {
       closed = true;
-      greetingRef.current?.pause();
+      greetingRef.current?.stop();
       greetingRef.current = null;
       mic.stop();
       live?.close();
@@ -270,7 +267,8 @@ export function LiveCall({
   }
 
   function interrupt() {
-    greetingRef.current?.pause();
+    greetingRef.current?.stop();
+    greetingRef.current = null;
     playerRef.current?.stop();
     dropAudioRef.current = true;
     setState("listening");

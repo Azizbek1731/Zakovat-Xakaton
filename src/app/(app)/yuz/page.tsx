@@ -19,22 +19,22 @@ async function TodayPlan() {
     { slot: "kechqurun" as const, label: "Kechki seans", hint: "14:00 dan keyin", icon: Moon },
   ];
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_1fr_1.4fr]">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-[1fr_1fr_1.4fr]">
       {slots.map(({ slot, label, hint, icon: Icon }) => {
         const done = o.doneSlots.has(slot);
         return (
-          <Card key={slot} className={cn("flex items-center gap-4 p-5", done && "border-good/40")}>
-            <span className={cn("grid size-12 place-items-center rounded-full text-white", done ? "bg-good" : "bg-grad-brand")}>
+          <Card key={slot} className={cn("flex items-center gap-3 p-3.5 sm:gap-4 sm:p-5", done && "border-good/40")}>
+            <span className={cn("grid size-10 shrink-0 place-items-center rounded-full text-white sm:size-12", done ? "bg-good" : "bg-grad-brand")}>
               {done ? <Check className="size-6" aria-hidden /> : <Icon className="size-6" aria-hidden />}
             </span>
-            <div>
-              <div className="font-semibold">{label}</div>
+            <div className="min-w-0">
+              <div className="text-sm font-semibold leading-tight sm:text-base">{label}</div>
               <div className="text-sm text-muted">{done ? "Bajarildi" : hint}</div>
             </div>
           </Card>
         );
       })}
-      <Card className="p-5">
+      <Card className="col-span-2 p-4 sm:p-5 lg:col-span-1">
         <div className="text-sm font-semibold">Oxirgi seanslar</div>
         <ul className="mt-2 space-y-1.5 text-sm">
           {o.sessions.slice(0, 3).map((s) => (

@@ -3,6 +3,7 @@
 import { Bot, LoaderCircle, Mic, Phone, Send, Square, Volume2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button, Card } from "@/components/ui";
+import { unlockAudio } from "@/lib/audio/audio-context";
 import { useSpeaker } from "@/lib/audio/use-speaker";
 import { useWavRecorder } from "@/lib/audio/use-wav-recorder";
 import { cn } from "@/lib/cn";
@@ -99,17 +100,28 @@ export function CompanionChat() {
   const recording = recorder.state === "recording";
 
   return (
-    <Card className="flex h-[min(78vh,760px)] flex-col overflow-hidden">
-      <div className="flex items-center gap-3 border-b border-border px-5 py-4">
-        <span className="grid size-10 place-items-center rounded-full bg-grad-brand text-white">
+    // On phones the chat fills the screen between the header and the bottom tab bar.
+    <Card className="flex h-[calc(100dvh-16.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-[26rem] flex-col overflow-hidden sm:h-[min(78vh,760px)]">
+      <div className="flex items-center gap-3 border-b border-border px-4 py-3 sm:px-5 sm:py-4">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-grad-brand text-white">
           <Bot className="size-5" aria-hidden />
         </span>
-        <div className="flex-1">
-          <div className="font-semibold">NeuroAI hamroh</div>
-          <div className="text-xs text-muted">GPT matn yozadi, AI oʻzbekcha ovozda oʻqib beradi</div>
+        <div className="min-w-0 flex-1">
+          <div className="truncate font-semibold">NeuroAI hamroh</div>
+          <div className="hidden truncate text-xs text-muted sm:block">GPT matn yozadi, AI oʻzbekcha ovozda oʻqib beradi</div>
         </div>
-        <Button onClick={() => { stop(); setCalling("live"); }} aria-label="Ovozli qoʻngʻiroqni boshlash">
-          <Phone className="size-4" aria-hidden /> <span className="hidden sm:inline">Ovozli qoʻngʻiroq</span>
+        <Button
+          onClick={() => {
+            // Inside the tap, so the phone lets the call's audio play later.
+            unlockAudio();
+            stop();
+            setCalling("live");
+          }}
+          aria-label="Ovozli qoʻngʻiroqni boshlash"
+        >
+          <Phone className="size-4" aria-hidden />
+          <span className="sm:hidden">Qoʻngʻiroq</span>
+          <span className="hidden sm:inline">Ovozli qoʻngʻiroq</span>
         </Button>
       </div>
 
@@ -140,7 +152,7 @@ export function CompanionChat() {
         </div>
       ) : null}
 
-      <div className="flex-1 space-y-4 overflow-y-auto bg-surface-2/50 px-5 py-5" aria-live="polite">
+      <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain bg-surface-2/50 px-4 py-4 sm:px-5 sm:py-5" aria-live="polite">
         {messages.map((m) => {
           const speaking = active?.id === (m.phraseId ?? m.id);
           return (
@@ -150,7 +162,7 @@ export function CompanionChat() {
                   <Bot className="size-4" aria-hidden />
                 </span>
               ) : null}
-              <div className={cn("max-w-[80%] rounded-2xl px-4 py-3 text-[17px] leading-snug",
+              <div className={cn("max-w-[85%] rounded-2xl sm:max-w-[80%] px-4 py-3 text-[17px] leading-snug",
                 m.role === "user" ? "rounded-br-md bg-grad-violet text-white" : "rounded-bl-md border border-border bg-surface")}>
                 {m.content}
                 {m.role === "assistant" && (m.token || m.phraseId) ? (
@@ -173,11 +185,12 @@ export function CompanionChat() {
         <div ref={endRef} />
       </div>
 
-      <div className="border-t border-border p-4">
-        <div className="mb-3 flex flex-wrap gap-2">
+      <div className="border-t border-border p-3 sm:p-4">
+        {/* One swipeable row on phones, so the messages keep the space. */}
+        <div className="-mx-3 mb-3 flex gap-2 overflow-x-auto px-3 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
           {QUICK_REPLIES.map((q) => (
             <button key={q} type="button" onClick={() => send(q)} disabled={thinking}
-              className="rounded-full border border-border bg-surface px-3.5 py-1.5 text-sm font-medium hover:border-primary hover:text-primary disabled:opacity-50">
+              className="shrink-0 whitespace-nowrap rounded-full border border-border bg-surface px-3.5 py-2 text-sm font-medium hover:border-primary hover:text-primary disabled:opacity-50 sm:py-1.5">
               {q}
             </button>
           ))}
@@ -195,7 +208,7 @@ export function CompanionChat() {
           <label className="flex-1">
             <span className="sr-only">Xabar</span>
             <input value={input} onChange={(e) => setInput(e.target.value)} maxLength={500}
-              placeholder={recording ? "Gapiring…" : "Xabar yozing yoki mikrofonni bosing"}
+              placeholder={recording ? "Gapiring…" : "Xabar yozing…"}
               className="h-12 w-full rounded-xl border border-border bg-surface px-4 text-base outline-none placeholder:text-muted focus:border-primary" />
           </label>
           <Button type="submit" size="lg" disabled={thinking || !input.trim()} aria-label="Yuborish">

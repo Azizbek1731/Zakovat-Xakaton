@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 
@@ -14,6 +14,21 @@ export const metadata: Metadata = {
   },
   description:
     "Afaziyali bemorlar uchun oʻzbek tilidagi AI reabilitatsiya hamrohi: ovozli mashqlar, yuz mashqlari, oʻzbekcha AI ovoz, GPT hamroh, oila va vrach paneli.",
+  applicationName: "NeuroAI",
+  appleWebApp: { capable: true, title: "NeuroAI", statusBarStyle: "default" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
+  formatDetection: { telephone: false },
+};
+
+/** Phones: full width, content under the notch handled with safe-area padding, browser bar in the app's colors. */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#1a1b26" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

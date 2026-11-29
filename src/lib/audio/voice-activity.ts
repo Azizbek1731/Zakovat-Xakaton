@@ -1,5 +1,6 @@
 "use client";
 
+import { ensureWorklet, getAudioContext } from "./audio-context";
 import { pcmToWav16k } from "./wav";
 
 /**
@@ -67,6 +68,7 @@ export class VoiceActivityRecorder {
   private ctx: AudioContext | null = null;
   private stream: MediaStream | null = null;
   private node: AudioWorkletNode | null = null;
+  private source: MediaStreamAudioSourceNode | null = null;
 
   private noise = 0.004;
   private calibrateUntil = 0;
@@ -94,25 +96,22 @@ export class VoiceActivityRecorder {
     this.stream = await navigator.mediaDevices.getUserMedia({
       audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     });
-    this.ctx = new AudioContext();
-    const url = URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" }));
-    try {
-      await this.ctx.audioWorklet.addModule(url);
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-    const source = this.ctx.createMediaStreamSource(this.stream);
+    // The shared, tap-unlocked context: on iOS a context created later stays suspended.
+    this.ctx = getAudioContext();
+    await ensureWorklet(this.ctx, "pcm-tap", WORKLET);
+    this.source = this.ctx.createMediaStreamSource(this.stream);
     this.node = new AudioWorkletNode(this.ctx, "pcm-tap");
     this.node.port.onmessage = (e: MessageEvent<Float32Array>) => this.onFrame(e.data);
-    source.connect(this.node);
+    this.source.connect(this.node);
   }
 
   stop() {
     this.node?.port.close();
+    this.source?.disconnect();
     this.node?.disconnect();
     this.stream?.getTracks().forEach((t) => t.stop());
-    void this.ctx?.close();
     this.node = null;
+    this.source = null;
     this.stream = null;
     this.ctx = null;
     this.reset();

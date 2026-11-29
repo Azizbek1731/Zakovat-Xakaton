@@ -14,8 +14,9 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
-import { BrandMark } from "@/components/brand";
+import { useEffect, useState, type ReactNode } from "react";
+import { BrandLogo, BrandMark } from "@/components/brand";
+import { installAudioUnlock } from "@/lib/audio/audio-context";
 import { cn } from "@/lib/cn";
 import { EngineStatus } from "./engine-status";
 
@@ -28,6 +29,52 @@ const NAV = [
   { href: "/oila", label: "Oila", icon: HeartHandshake },
   { href: "/vrach", label: "Vrach paneli", icon: Stethoscope },
 ] as const;
+
+/** The four things a patient does daily sit in the phone's bottom bar; the rest is under "Menyu". */
+const TABS = [
+  { href: "/panel", label: "Panel", icon: LayoutDashboard },
+  { href: "/bemor", label: "Nutq", icon: Mic },
+  { href: "/yuz", label: "Yuz", icon: ScanFace },
+  { href: "/hamroh", label: "Hamroh", icon: Bot },
+] as const;
+
+function BottomTabs({ onMenu }: { onMenu: () => void }) {
+  const pathname = usePathname();
+  const inMenu = !TABS.some((t) => pathname.startsWith(t.href));
+  const tab = "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors";
+  return (
+    <nav
+      aria-label="Asosiy menyu"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+    >
+      <ul className="flex h-16">
+        {TABS.map((item) => {
+          const active = pathname.startsWith(item.href);
+          const Icon = item.icon;
+          return (
+            <li key={item.href} className="flex flex-1">
+              <Link href={item.href} aria-current={active ? "page" : undefined}
+                className={cn(tab, active ? "text-primary" : "text-muted")}>
+                <span className={cn("grid h-7 w-12 place-items-center rounded-full", active && "bg-primary-soft")}>
+                  <Icon className="size-5" aria-hidden />
+                </span>
+                {item.label}
+              </Link>
+            </li>
+          );
+        })}
+        <li className="flex flex-1">
+          <button type="button" onClick={onMenu} className={cn(tab, inMenu ? "text-primary" : "text-muted")}>
+            <span className={cn("grid h-7 w-12 place-items-center rounded-full", inMenu && "bg-primary-soft")}>
+              <Menu className="size-5" aria-hidden />
+            </span>
+            Menyu
+          </button>
+        </li>
+      </ul>
+    </nav>
+  );
+}
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
@@ -82,8 +129,11 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 export function AppShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
 
+  // Phones only allow sound after a tap: the first touch anywhere unlocks it for the visit.
+  useEffect(() => installAudioUnlock(), []);
+
   return (
-    <div className="min-h-screen lg:pl-64">
+    <div className="min-h-dvh lg:pl-64">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-border lg:block">
         <Sidebar />
       </aside>
@@ -91,35 +141,44 @@ export function AppShell({ children }: { children: ReactNode }) {
       {open ? (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal aria-label="Menyu">
           <button type="button" className="absolute inset-0 bg-black/40" aria-label="Menyuni yopish" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 w-72 shadow-2xl">
+          <div className="absolute inset-y-0 left-0 w-[min(18rem,85vw)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] bg-surface shadow-2xl">
             <Sidebar onNavigate={() => setOpen(false)} />
             <button type="button" onClick={() => setOpen(false)} aria-label="Yopish"
-              className="absolute right-3 top-4 grid size-8 place-items-center rounded-lg text-white hover:bg-white/15">
+              className="absolute right-3 top-[calc(env(safe-area-inset-top)+0.75rem)] grid size-10 place-items-center rounded-lg text-white hover:bg-white/15">
               <X className="size-5" aria-hidden />
             </button>
           </div>
         </div>
       ) : null}
 
-      <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-surface/90 px-4 backdrop-blur sm:px-6">
-        <button type="button" onClick={() => setOpen(true)} aria-label="Menyuni ochish"
-          className="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-2 lg:hidden">
-          <Menu className="size-5" aria-hidden />
-        </button>
-        <div className="flex-1" />
-        <EngineStatus />
-        <div className="flex items-center gap-2.5 border-l border-border pl-3">
-          <span className="grid size-9 place-items-center rounded-full bg-grad-violet text-sm font-bold text-white" aria-hidden>
-            D
-          </span>
-          <div className="hidden text-sm leading-tight sm:block">
-            <div className="font-semibold">Dilnoza</div>
-            <div className="text-xs text-muted">Karim akaning qizi</div>
+      <header className="sticky top-0 z-30 border-b border-border bg-surface/90 pt-[env(safe-area-inset-top)] backdrop-blur">
+        <div className="flex h-14 items-center gap-3 px-4 sm:h-16 sm:px-6">
+          <button type="button" onClick={() => setOpen(true)} aria-label="Menyuni ochish"
+            className="hidden size-9 place-items-center rounded-lg text-muted hover:bg-surface-2 sm:grid lg:hidden">
+            <Menu className="size-5" aria-hidden />
+          </button>
+          <Link href="/panel" className="lg:hidden" aria-label="NeuroAI — boshqaruv paneli">
+            <BrandLogo className="[&>span:first-child]:size-8" />
+          </Link>
+          <div className="flex-1" />
+          <EngineStatus />
+          <div className="flex items-center gap-2.5 sm:border-l sm:border-border sm:pl-3">
+            <span className="grid size-9 place-items-center rounded-full bg-grad-violet text-sm font-bold text-white" aria-hidden>
+              D
+            </span>
+            <div className="hidden text-sm leading-tight sm:block">
+              <div className="font-semibold">Dilnoza</div>
+              <div className="text-xs text-muted">Karim akaning qizi</div>
+            </div>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+      <main className="mx-auto w-full max-w-7xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 sm:pt-8 lg:pb-8">
+        {children}
+      </main>
+
+      <BottomTabs onMenu={() => setOpen(true)} />
     </div>
   );
 }

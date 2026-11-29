@@ -35,19 +35,19 @@ async function Today() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {stats.map(({ icon: Icon, tone, label, value }) => (
-          <Card key={label} className="flex items-center gap-4 p-5">
-            <IconChip tone={tone} className="size-12"><Icon className="size-5" aria-hidden /></IconChip>
-            <div>
-              <div className="text-sm text-muted">{label}</div>
+          <Card key={label} className="flex flex-col items-start gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
+            <IconChip tone={tone} className="size-10 sm:size-12"><Icon className="size-5" aria-hidden /></IconChip>
+            <div className="min-w-0">
+              <div className="text-sm leading-tight text-muted">{label}</div>
               <div className="text-2xl font-bold tabular-nums">{value}</div>
             </div>
           </Card>
         ))}
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-3">
         <Card className="p-5 xl:col-span-2">
           <CardHeader title="Bugungi mashqlar" subtitle="AI bahosiga qoʻshilsangiz yoki uni tuzatsangiz, vrach aniqroq natijani koʻradi." />
           {o.today.length ? (
@@ -69,7 +69,7 @@ async function Today() {
 
 function TodaySkeleton() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-busy>
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" aria-busy>
       {Array.from({ length: 4 }, (_, i) => <div key={i} className="h-24 animate-pulse rounded-xl bg-surface-2" />)}
     </div>
   );

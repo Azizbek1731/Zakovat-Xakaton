@@ -22,7 +22,7 @@ export default function CompanionPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="AI hamroh" description="24/7 sabrli suhbatdosh: bemor bilan oʻzbek tilida, qisqa va sekin gaplashadi." />
-      <div className="grid gap-6 xl:grid-cols-[1fr_20rem]">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-[1fr_20rem]">
         <CompanionChat />
         <div className="flex flex-col gap-6">
           <Card className="p-5">

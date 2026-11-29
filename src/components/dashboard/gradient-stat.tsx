@@ -23,12 +23,13 @@ export function GradientStat({
   graphic?: ReactNode;
 }) {
   return (
-    <div className={cn("relative overflow-hidden rounded-xl p-5 text-white shadow-card", TONES[tone])}>
-      <div className="text-sm font-semibold">{label}</div>
-      <div className="mt-6 flex items-end justify-between gap-3">
-        <div className="min-h-12 flex-1">{graphic}</div>
-        <div className="text-right">
-          <div className="text-3xl font-bold leading-none tabular-nums">{value}</div>
+    <div className={cn("relative min-w-0 overflow-hidden rounded-xl p-4 text-white shadow-card sm:p-5", TONES[tone])}>
+      <div className="text-sm font-semibold leading-tight">{label}</div>
+      <div className="mt-3 flex items-end justify-between gap-3 sm:mt-6">
+        {/* Two tiles share a phone's width: the decorative graphic only shows from sm up. */}
+        <div className="hidden min-h-12 flex-1 sm:block">{graphic}</div>
+        <div className="sm:text-right">
+          <div className="text-2xl font-bold leading-none tabular-nums sm:text-3xl">{value}</div>
           {caption ? <div className="mt-1.5 text-xs text-white/90">{caption}</div> : null}
         </div>
       </div>

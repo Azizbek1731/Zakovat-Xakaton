@@ -29,12 +29,12 @@ export function FaceSection({ face, reports }: { face: FaceOverview; reports: Re
         <h2 className="text-xl font-bold">Yuz mashqlari</h2>
         {face.hasSample ? <Badge tone="warn">Namuna maʼlumotlar bilan</Badge> : null}
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {stats.map(({ icon: Icon, tone, label, value, hint }) => (
-          <Card key={label} className="flex items-center gap-4 p-5">
-            <IconChip tone={tone} className="size-11"><Icon className="size-5" aria-hidden /></IconChip>
-            <div className="min-w-0">
-              <div className="text-sm text-muted">{label}</div>
+          <Card key={label} className="flex flex-col items-start gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
+            <IconChip tone={tone} className="size-10 sm:size-11"><Icon className="size-5" aria-hidden /></IconChip>
+            <div className="w-full min-w-0">
+              <div className="text-sm leading-tight text-muted">{label}</div>
               <div className="truncate text-lg font-bold tabular-nums">{value}</div>
               {hint ? <div className="truncate text-xs text-muted">{hint}</div> : null}
             </div>
@@ -42,7 +42,7 @@ export function FaceSection({ face, reports }: { face: FaceOverview; reports: Re
         ))}
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-3">
         <Card className="p-5 xl:col-span-2">
           <CardHeader title="Yuz simmetriyasi, 14 kun" subtitle="Chap va oʻng tomon harakati nisbati; 100% — toʻliq simmetrik" />
           <div className="mt-4">

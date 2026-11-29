@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import manifest from "@/lib/tts-manifest.json";
+import { playUrl, type Playback } from "@/lib/audio/audio-context";
 import { concatPcm, VoiceActivityRecorder, type Utterance } from "@/lib/audio/voice-activity";
 import { pcmToWav16k } from "@/lib/audio/wav";
 import { FEEDBACK } from "@/lib/phrases";
-
 import {
   CallScreen,
   loadBargeIn,
@@ -16,6 +16,7 @@ import {
   type CallTurn as Turn,
   type PatienceId,
 } from "./call-screen";
+
 type CallState = "connecting" | "listening" | "hearing" | "transcribing" | "thinking" | "voicing" | "speaking" | "error";
 
 const PRERENDERED = manifest as Record<string, string>;
@@ -40,37 +41,28 @@ const STATUS: Record<CallState, string> = {
  * Reports when our own audio starts and stops, because the microphone must
  * not mistake the companion's voice (echo from the speakers) for the patient.
  */
+/** Plays replies through the shared, tap-unlocked AudioContext (works on phones too). */
 class Player {
-  private audio: HTMLAudioElement | null = null;
-  private finish: (() => void) | null = null;
+  private current: Playback | null = null;
 
   constructor(private readonly onPlayingChange: (playing: boolean) => void) {}
 
-  play(src: string): Promise<"ended" | "stopped" | "failed"> {
+  async play(src: string): Promise<"ended" | "stopped" | "failed"> {
     this.stop();
-    return new Promise((resolve) => {
-      const audio = new Audio(src);
-      this.audio = audio;
-      this.onPlayingChange(true);
-      const done = (result: "ended" | "stopped" | "failed") => {
-        if (this.audio === audio) {
-          this.audio = null;
-          this.finish = null;
-          // A short tail, so the end of the clip still echoing in the room is not heard as speech.
-          window.setTimeout(() => !this.audio && this.onPlayingChange(false), 250);
-        }
-        resolve(result);
-      };
-      this.finish = () => done("stopped");
-      audio.onended = () => done("ended");
-      audio.onerror = () => done("failed");
-      audio.play().catch(() => done("failed"));
-    });
+    const playback = playUrl(src);
+    this.current = playback;
+    this.onPlayingChange(true);
+    const result = await playback.done;
+    if (this.current === playback) {
+      this.current = null;
+      // A short tail, so the end of the clip still echoing in the room is not heard as speech.
+      window.setTimeout(() => !this.current && this.onPlayingChange(false), 250);
+    }
+    return result;
   }
 
   stop() {
-    this.audio?.pause();
-    this.finish?.();
+    this.current?.stop();
   }
 }
 

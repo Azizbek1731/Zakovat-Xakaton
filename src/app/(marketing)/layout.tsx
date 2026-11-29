@@ -11,8 +11,8 @@ const LINKS = [
 
 export default function MarketingLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="flex min-h-screen flex-col bg-surface">
-      <header className="sticky top-0 z-40 border-b border-border/70 bg-surface/85 backdrop-blur">
+    <div className="flex min-h-dvh flex-col bg-surface">
+      <header className="sticky top-0 z-40 border-b border-border/70 bg-surface/85 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
           <Link href="/" aria-label="NeuroAI bosh sahifa">
             <BrandLogo />
@@ -50,7 +50,7 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
             </p>
           </div>
         </div>
-        <div className="border-t border-border py-5 text-center text-xs text-muted">
+        <div className="border-t border-border py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-center text-xs text-muted">
           NeuroAI · Zakovat Hackaton 2026 · MVP
         </div>
       </footer>

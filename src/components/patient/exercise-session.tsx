@@ -208,7 +208,12 @@ export function ExerciseSession({
               <Button variant="secondary" size="lg" onClick={() => speak(`ex:${exercise.id}`)}
                 disabled={recording || busy} aria-label="Toʻgʻri aytilishini tinglash">
                 <Volume2 className={cn("size-5", speakingId === `ex:${exercise.id}` && "animate-pulse")} aria-hidden />
-                {isNaming ? "Javobni eshitish" : "Tinglash"}
+                {isNaming ? (
+                  <>
+                    <span className="sm:hidden">Eshitish</span>
+                    <span className="hidden sm:inline">Javobni eshitish</span>
+                  </>
+                ) : "Tinglash"}
               </Button>
 
               {!manualMode ? (

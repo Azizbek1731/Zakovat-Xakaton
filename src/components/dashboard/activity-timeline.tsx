@@ -22,8 +22,8 @@ export function ActivityTimeline({ attempts, now }: { attempts: AttemptRow[]; no
         const tone = verdict === "correct" ? "good" : verdict === "partial" ? "amber" : verdict === "missed" ? "primary" : "violet";
         const Icon = verdict === "correct" ? Check : verdict === "partial" ? Minus : verdict === "missed" ? X : Mic;
         return (
-          <li key={a.id} className="relative grid grid-cols-[5.5rem_auto_1fr] items-start gap-3 pb-5 last:pb-0">
-            <span className="pt-2 text-right text-xs text-muted">{ago(new Date(a.createdAt), now)}</span>
+          <li key={a.id} className="relative grid grid-cols-[4.5rem_auto_minmax(0,1fr)] items-start gap-2.5 pb-5 last:pb-0 sm:grid-cols-[5.5rem_auto_minmax(0,1fr)] sm:gap-3">
+            <span className="pt-2 text-right text-xs leading-tight text-muted">{ago(new Date(a.createdAt), now)}</span>
             <span className="relative flex flex-col items-center">
               <IconChip tone={tone}>
                 <Icon className="size-4" aria-hidden />
@@ -31,13 +31,15 @@ export function ActivityTimeline({ attempts, now }: { attempts: AttemptRow[]; no
               {i < attempts.length - 1 ? <span className="absolute top-9 h-[calc(100%+0.25rem)] w-px bg-border" aria-hidden /> : null}
             </span>
             <div className="min-w-0 pt-1">
-              <div className="font-semibold">
+              <div className="break-words font-semibold">
                 «{a.target}» {verdict ? `— ${VERDICT_LABEL[verdict].toLowerCase()}` : ""}
               </div>
-              <div className="flex items-center gap-1 truncate text-xs text-muted">
-                {a.familyVerdict ? <UserCheck className="size-3.5" aria-hidden /> : null}
-                {a.familyVerdict ? "Oila tasdiqlagan" : a.sttProvider === "manual" ? "Oila belgilagan" : a.isSample ? "Namuna maʼlumot" : `Eshitildi: «${a.transcript || "…"}»`}
-                {a.score !== null ? ` · ${a.score} ball` : ""}
+              <div className="flex min-w-0 items-center gap-1 text-xs text-muted">
+                {a.familyVerdict ? <UserCheck className="size-3.5 shrink-0" aria-hidden /> : null}
+                <span className="truncate">
+                  {a.familyVerdict ? "Oila tasdiqlagan" : a.sttProvider === "manual" ? "Oila belgilagan" : a.isSample ? "Namuna maʼlumot" : `Eshitildi: «${a.transcript || "…"}»`}
+                  {a.score !== null ? ` · ${a.score} ball` : ""}
+                </span>
               </div>
             </div>
           </li>

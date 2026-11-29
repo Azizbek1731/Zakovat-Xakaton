@@ -78,6 +78,7 @@ export function FaceSession() {
   const timersRef = useRef<number[]>([]);
   // The tracker is created after the callbacks it calls, so they stop it through a ref.
   const stopTrackerRef = useRef<() => void>(() => {});
+  const cameraRef = useRef<HTMLDivElement>(null);
 
   const { speak, speakText, active } = useSpeaker();
   const { unlock, beep } = useBeep();
@@ -225,6 +226,8 @@ export function FaceSession() {
     setOutcome(null);
     calibSamples.current = [];
     setPhase("starting");
+    // On a phone the camera sits above the fold once the session starts: bring it into view.
+    window.requestAnimationFrame(() => cameraRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     const ok = await startTracker();
     if (!ok) {
       setPhase("intro");
@@ -263,9 +266,11 @@ export function FaceSession() {
   const running = phase !== "intro";
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[1.15fr_1fr]">
-      <Card className="overflow-hidden p-3">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#1b1c28]">
+    <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-[1.15fr_1fr]">
+      {/* Phones: before the start the empty camera box is hidden, so the start button is in reach. */}
+      <Card className={cn("overflow-hidden p-2 sm:p-3", phase === "intro" && "max-sm:hidden")}>
+        <div ref={cameraRef}
+          className="relative aspect-[3/4] scroll-mt-[calc(4rem+env(safe-area-inset-top))] overflow-hidden rounded-xl bg-[#1b1c28] sm:aspect-[4/3]">
           <video ref={videoRef} playsInline muted className="absolute inset-0 h-full w-full -scale-x-100 object-cover" />
           <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 object-cover" />
 
@@ -304,6 +309,7 @@ export function FaceSession() {
             <Overlay title={exercise.title} subtitle="Tayyorlaning" big={live.countdown} />
           ) : null}
           {phase === "saving" ? <Overlay title="Natijalar saqlanmoqda" subtitle="AI vrach uchun hisobot yozmoqda…" /> : null}
+          {phase === "active" ? <PhoneHud exercise={exercise} live={live} easy={easyMode} /> : null}
         </div>
 
         {trackerError ? <p role="alert" className="mt-3 rounded-lg bg-bad-soft px-3 py-2 text-sm text-bad">{trackerError}</p> : null}
@@ -313,7 +319,7 @@ export function FaceSession() {
         <Steps index={index} done={results.length} running={running} />
 
         {phase === "intro" || phase === "starting" ? (
-          <Card className="p-6">
+          <Card className="p-5 sm:p-6">
             <h2 className="text-xl font-bold">Bugungi yuz mashqlari</h2>
             <p className="mt-2 text-muted">
               {FACE_EXERCISES.length} ta mashq, har biri {FACE_EXERCISES[0].reps} marta, taxminan 4–5 daqiqa. Ovozli
@@ -325,7 +331,7 @@ export function FaceSession() {
               <li className="flex gap-2"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-good" aria-hidden /> Natija va hisobot vrachga avtomatik yuboriladi.</li>
             </ul>
             <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4">
-              <input type="checkbox" checked={easyMode} onChange={(e) => setEasyMode(e.target.checked)} className="mt-1 size-4 accent-[var(--primary)]" />
+              <input type="checkbox" checked={easyMode} onChange={(e) => setEasyMode(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--primary)] sm:mt-1 sm:size-4" />
               <span>
                 <span className="font-semibold">Oson rejim</span>
                 <span className="block text-sm text-muted">Yuz mushaklari juda kuchsiz boʻlsa: harakat chegarasi pasaytiriladi.</span>
@@ -340,6 +346,32 @@ export function FaceSession() {
           <ExercisePanel exercise={exercise} live={live} phase={phase} easy={easyMode}
             onListen={() => speak(`face:${exercise.id}`)} onSkip={finishExercise} onStop={stopSession} />
         )}
+      </div>
+    </div>
+  );
+}
+
+/** Phones: the essentials on top of the video, since the panel below is off screen while the patient faces the camera. */
+function PhoneHud({ exercise, live, easy }: { exercise: FaceExercise; live: Live; easy: boolean }) {
+  const threshold = exercise.threshold * (easy ? EASY_MODE_FACTOR : 1);
+  const pct = Math.min(100, Math.round(live.activation * 100));
+  return (
+    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent px-4 pb-4 pt-10 text-white sm:hidden">
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <div className="truncate text-lg font-bold">{exercise.emoji} {exercise.title}</div>
+          <div className="text-xs text-white/80" aria-live="polite">
+            {live.hold > 0 && live.hold < 1 ? "Ushlab turing…" : live.activation >= threshold ? "Zoʻr!" : "Chiziqqacha harakat qiling"}
+          </div>
+        </div>
+        <div className="shrink-0 text-right">
+          <div className="text-3xl font-extrabold leading-none tabular-nums">{live.reps}/{exercise.reps}</div>
+          <div className="text-[11px] text-white/80">{live.secondsLeft} s</div>
+        </div>
+      </div>
+      <div className="relative mt-2.5 h-3 overflow-hidden rounded-full bg-white/25">
+        <div className={cn("h-full rounded-full transition-[width] duration-100", live.activation >= threshold ? "bg-good" : "bg-white")} style={{ width: `${pct}%` }} />
+        <div className="absolute inset-y-0 w-0.5 bg-[#e0457f]" style={{ left: `${Math.round(threshold * 100)}%` }} aria-hidden />
       </div>
     </div>
   );
@@ -411,7 +443,7 @@ function ExercisePanel({
   const ring = 2 * Math.PI * 34;
 
   return (
-    <Card className="p-6">
+    <Card className="p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
           <Badge tone="primary">{exercise.muscles}</Badge>
@@ -421,7 +453,7 @@ function ExercisePanel({
       </div>
       <p className="mt-3 text-lg leading-snug">{exercise.instruction}</p>
 
-      <div className="mt-6 flex items-center gap-6">
+      <div className="mt-6 flex items-center gap-4 sm:gap-6">
         <div className="relative size-24 shrink-0">
           <svg viewBox="0 0 80 80" className="size-24 -rotate-90" aria-hidden>
             <circle cx="40" cy="40" r="34" fill="none" stroke="var(--surface-2)" strokeWidth="8" />
@@ -450,7 +482,7 @@ function ExercisePanel({
       </div>
 
       {exercise.left ? (
-        <div className="mt-5 grid grid-cols-[1fr_1fr_auto] items-end gap-4">
+        <div className="mt-5 grid grid-cols-[1fr_1fr_auto] items-end gap-3 sm:gap-4">
           <SideBar label="Chap tomon" value={live.left} />
           <SideBar label="Oʻng tomon" value={live.right} />
           <div className="text-right">
@@ -486,7 +518,7 @@ function Summary({
 }) {
   const { score, symmetry } = outcome ?? summarize(results);
   return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_1.1fr]">
+    <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-[1fr_1.1fr]">
       <Card className="p-6">
         <div className="flex items-center gap-5">
           <div className="grid size-24 place-items-center rounded-full bg-grad-brand text-white">

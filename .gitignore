@@ -51,3 +51,6 @@ next-env.d.ts
 
 # MediaPipe WASM, copied from node_modules on postinstall
 /public/mediapipe/wasm/
+
+# next dev --experimental-https
+/certificates

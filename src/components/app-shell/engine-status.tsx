@@ -48,11 +48,28 @@ export function EngineStatus() {
     };
   }, []);
 
+  const engines = [status?.tts, status?.stt, status?.llm];
+  const ready = engines.filter(Boolean).length;
   return (
-    <div className="flex items-center gap-1.5" aria-label="AI xizmatlari holati">
-      <Chip name="Ovoz" value={status?.tts} />
-      <Chip name="Tanish" value={status?.stt} />
-      <Chip name="GPT" value={status?.llm ? "openai" : null} />
-    </div>
+    <>
+      {/* Phones: one compact pill, a dot per engine. */}
+      <span
+        className={cn(
+          "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold sm:hidden",
+          ready === 3 ? "border-good/30 bg-good-soft text-good" : "border-border bg-surface-2 text-muted",
+        )}
+        aria-label={`AI xizmatlari: ${ready} / 3 ishlayapti`}
+      >
+        {engines.map((on, i) => (
+          <span key={i} className={cn("size-1.5 rounded-full", on ? "bg-good" : "bg-muted/50")} aria-hidden />
+        ))}
+        AI
+      </span>
+      <div className="hidden items-center gap-1.5 sm:flex" aria-label="AI xizmatlari holati">
+        <Chip name="Ovoz" value={status?.tts} />
+        <Chip name="Tanish" value={status?.stt} />
+        <Chip name="GPT" value={status?.llm ? "openai" : null} />
+      </div>
+    </>
   );
 }

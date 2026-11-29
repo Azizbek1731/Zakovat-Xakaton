@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import manifest from "@/lib/tts-manifest.json";
+import { playUrl, type Playback } from "./audio-context";
 
 /** Phrases pre-rendered (Gemini TTS, or Navoiy) into /public, so they play instantly and offline. */
 const PRERENDERED = manifest as Record<string, string>;
@@ -9,44 +10,33 @@ const PRERENDERED = manifest as Record<string, string>;
 export type SpeakerPhase = "loading" | "playing";
 
 /**
- * Plays Uzbek speech:
+ * Plays Uzbek speech through the shared, tap-unlocked AudioContext, so it also
+ * works on phones when the audio arrives seconds after the tap:
  * - speak(phraseId): a known phrase, from the pre-rendered file or /api/tts.
  * - speakText(text, token): AI-generated text signed by our server.
  * Returns false when no TTS engine is available, so the UI keeps showing text.
  */
 export function useSpeaker() {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const playbackRef = useRef<Playback | null>(null);
   const objectUrlRef = useRef<string | null>(null);
   const [active, setActive] = useState<{ id: string; phase: SpeakerPhase } | null>(null);
 
   const stop = useCallback(() => {
-    audioRef.current?.pause();
+    playbackRef.current?.stop();
+    playbackRef.current = null;
     if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
     objectUrlRef.current = null;
   }, []);
 
   useEffect(() => stop, [stop]);
 
-  const play = useCallback(
-    async (id: string, src: string): Promise<boolean> => {
-      const audio = new Audio(src);
-      audioRef.current = audio;
-      try {
-        await new Promise<void>((resolve, reject) => {
-          audio.onplaying = () => setActive({ id, phase: "playing" });
-          audio.onended = () => resolve();
-          audio.onerror = () => reject(new Error("audio"));
-          audio.play().catch(reject);
-        });
-        return true;
-      } catch {
-        return false;
-      } finally {
-        setActive((current) => (current?.id === id ? null : current));
-      }
-    },
-    [],
-  );
+  const play = useCallback(async (id: string, src: string): Promise<boolean> => {
+    const playback = playUrl(src, () => setActive({ id, phase: "playing" }));
+    playbackRef.current = playback;
+    const result = await playback.done;
+    setActive((current) => (current?.id === id ? null : current));
+    return result === "ended";
+  }, []);
 
   const speak = useCallback(
     async (phraseId: string) => {

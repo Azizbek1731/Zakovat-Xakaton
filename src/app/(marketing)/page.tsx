@@ -119,7 +119,7 @@ function HeroPreview() {
         </div>
       </div>
 
-      <div className="absolute -bottom-6 -left-4 w-56 rounded-xl border border-border bg-surface p-3 shadow-card sm:-left-8">
+      <div className="absolute -bottom-6 -left-2 w-56 rounded-xl border border-border bg-surface p-3 shadow-card sm:-left-8">
         <div className="flex items-center gap-2 text-xs text-muted">
           <span className="text-xl">💧</span> Mashq · «Bu nima?»
         </div>
@@ -129,7 +129,8 @@ function HeroPreview() {
         </div>
       </div>
 
-      <div className="absolute -right-3 -top-20 w-60 rounded-xl border border-border bg-surface p-3 shadow-card sm:-right-6">
+      {/* On phones it would cover the text above, so it only floats from sm up. */}
+      <div className="absolute -right-3 -top-20 hidden w-60 rounded-xl border border-border bg-surface p-3 shadow-card sm:block sm:-right-6">
         <div className="flex items-center gap-2">
           <span className="grid size-7 place-items-center rounded-full bg-grad-brand text-white"><Bot className="size-3.5" /></span>
           <span className="text-xs font-semibold">AI hamroh</span>
@@ -151,7 +152,7 @@ export default function LandingPage() {
           <div className="absolute -left-40 -top-40 size-[34rem] rounded-full bg-[#e0457f]/15 blur-3xl" />
           <div className="absolute -right-40 top-10 size-[30rem] rounded-full bg-[#8a4fdc]/15 blur-3xl" />
         </div>
-        <div className="relative mx-auto grid max-w-6xl items-center gap-16 px-4 pb-24 pt-16 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-24">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-10 sm:gap-16 sm:px-6 sm:pb-24 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:pt-24">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold text-muted shadow-card">
               <span className="size-1.5 rounded-full bg-grad-brand" /> Zakovat Hackaton 2026 · Sogʻliq va farovonlik
@@ -163,7 +164,7 @@ export default function LandingPage() {
               NeuroAI — afaziyali bemor uchun oʻzbek tilidagi AI reabilitatsiya hamrohi. Bemor gapiradi, AI tinglab
               baholaydi, oila tasdiqlaydi, vrach esa qabullar orasidagi natijani koʻradi.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link href="/panel" className={buttonClass("primary", "lg")}>
                 Demo’ni ochish <ArrowRight className="size-5" aria-hidden />
               </Link>

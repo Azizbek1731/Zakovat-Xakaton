@@ -10,7 +10,6 @@ import { normalizeUz } from "@/lib/scoring";
 
 const PAGE_SIZE = 6;
 
-
 const SOURCE: Record<string, string> = {
   gemini: "Gemini",
   openai: "OpenAI",
@@ -47,12 +46,35 @@ export function AttemptsTable({ attempts }: { attempts: AttemptRow[] }) {
               setPage(0);
             }}
             placeholder="Soʻz boʻyicha qidirish"
-            className="h-9 w-full rounded-lg border border-border bg-surface pl-9 pr-3 text-sm outline-none placeholder:text-muted focus:border-primary"
+            className="h-11 w-full rounded-lg border sm:h-9 border-border bg-surface pl-9 pr-3 text-sm outline-none placeholder:text-muted focus:border-primary"
           />
         </label>
       </div>
 
-      <div className="mt-4 overflow-x-auto">
+      {/* Phones: one card per attempt instead of a sideways-scrolling table. */}
+      <ul className="mt-4 divide-y divide-border sm:hidden">
+        {rows.map((a) => (
+          <li key={a.id} className="flex items-start gap-3 py-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-surface-2 text-xl" aria-hidden>{a.emoji}</span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="truncate font-semibold">{a.target}</span>
+                <span className="shrink-0 font-semibold tabular-nums">{a.score ?? "—"}<span className="text-xs font-normal text-muted"> ball</span></span>
+              </div>
+              <div className="truncate text-xs text-muted">
+                {formatDateTime(a.createdAt)} · {a.transcript ? `«${a.transcript}»` : SOURCE[a.sttProvider ?? ""] ?? "—"}
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted">
+                <span className="flex items-center gap-1.5">AI: {a.aiVerdict ? <VerdictPill verdict={a.aiVerdict} /> : "—"}</span>
+                <span className="flex items-center gap-1.5">Oila: <VerdictPill verdict={a.familyVerdict} /></span>
+              </div>
+            </div>
+          </li>
+        ))}
+        {rows.length === 0 ? <li className="py-8 text-center text-sm text-muted">Hech narsa topilmadi.</li> : null}
+      </ul>
+
+      <div className="mt-4 hidden overflow-x-auto sm:block">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead>
             <tr className="bg-ink text-xs uppercase tracking-wide text-on-ink">

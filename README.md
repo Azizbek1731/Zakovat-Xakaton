@@ -29,6 +29,21 @@ http://localhost:3000. Postgres oʻrnatish shart emas: `DATABASE_URL` boʻsh bo�
 
 Kalitlarsiz ham sayt ishlaydi: ovozni tanish oʻchiq boʻlsa, natijani oila qoʻlda belgilaydi. Yuqori oʻng burchakdagi «Ovoz / Tanish / GPT» belgilari qaysi xizmat ulanganini koʻrsatadi.
 
+### Telefonda sinash
+
+Foydalanuvchilarning koʻpi telefondan kiradi, shuning uchun interfeys avval telefon uchun qilingan: pastki menyu (Panel, Nutq, Yuz, Hamroh, Menyu), iPhone «chuqurchasi» va pastki chizigʻi uchun joy, telefonda kartochka koʻrinishidagi jadval, kamera ustida mashq koʻrsatkichlari. Saytni bosh ekranga qoʻshsa, ilova kabi toʻliq ekranda ochiladi (PWA manifest).
+
+Telefon brauzeri mikrofon va kamerani faqat **HTTPS** sahifada beradi. Ikki yoʻl:
+
+1. **Vercel'ga deploy** (eng oson, pastda) — havola HTTPS boʻladi.
+2. **Shu kompyuterdan, bir Wi-Fi'da:**
+   ```bash
+   npm run dev:phone
+   ```
+   Telefonda `https://<kompyuter-IP>:3000` ni oching (IP: macOS'da `ipconfig getifaddr en0`). Sertifikat oʻzi yaratilgani uchun brauzer ogohlantiradi: «Batafsil → baribir ochish» ni bosing.
+
+iPhone'da ovoz faqat bosishdan keyin chiqadi: ilova birinchi teginishda ovozni «ochib» qoʻyadi, shuning uchun qoʻngʻiroq va mashq ovozlari keyin ham eshitiladi. Telefonning ovozsiz (silent) rejimi yoqilgan boʻlsa, iPhone ovozni chiqarmasligi mumkin.
+
 ### Oʻzbekcha ovoz: Gemini TTS (asosiy) va Navoiy (lokal)
 
 `GEMINI_API_KEY` boʻlsa, ovozni **Gemini TTS** (`gemini-3.8-flash-lite-tts`, «Achernar» ovozi) yaratadi: bitta gap ~3 soniya. Shu kalit bilan nutqni tanish ham Gemini'ga oʻtadi (`gemini-3.5-flash-lite`, ~1,3 s). Bizning tekshiruvda 45 ta iboraning oʻrtacha tushunarliligi Gemini'da 94, Navoiy'da 89 boʻldi.

@@ -57,7 +57,7 @@ async function Dashboard() {
         ) : null}
       </Card>
 
-      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-4">
         <GradientStat tone="pink" label="7 kunlik oʻrtacha ball" value={o.avg7 ?? "—"}
           caption={o.avgPrev7 !== null ? `oldingi hafta: ${o.avgPrev7}` : undefined}
           graphic={<MiniWave values={o.daily.map((p) => p.avgScore)} filled />} />
@@ -70,7 +70,7 @@ async function Dashboard() {
           graphic={<ShieldCheck className="size-10 opacity-80" aria-hidden />} />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-3">
         <Card className="p-5 xl:col-span-2">
           <CardHeader title="Dinamika, 14 kun" subtitle="Uzilishlar — mashq qilinmagan kunlar" />
           <div className="mt-4">
@@ -97,7 +97,7 @@ async function Dashboard() {
         </div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-3">
         <Card className="p-5">
           <CardHeader title="Mashqlar boʻyicha" subtitle="Urinishlar va oʻrtacha ball" />
           <ul className="mt-4 divide-y divide-border text-sm">
@@ -131,7 +131,7 @@ function DashboardSkeleton() {
   return (
     <div className="flex flex-col gap-6" aria-busy>
       <div className="h-24 animate-pulse rounded-xl bg-surface-2" />
-      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => <div key={i} className="h-32 animate-pulse rounded-xl bg-surface-2" />)}
       </div>
       <div className="h-80 animate-pulse rounded-xl bg-surface-2" />

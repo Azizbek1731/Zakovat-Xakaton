@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { getAudioContext } from "./audio-context";
 import { toWav16k } from "./wav";
 
 export type RecorderState = "idle" | "recording" | "encoding";
@@ -23,16 +24,16 @@ export function useWavRecorder() {
   const resolveRef = useRef<((wav: Blob | null) => void) | null>(null);
   const timerRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
-  const meterCtxRef = useRef<AudioContext | null>(null);
+  const meterRef = useRef<MediaStreamAudioSourceNode | null>(null);
 
   const cleanup = useCallback(() => {
     if (timerRef.current) window.clearTimeout(timerRef.current);
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
     streamRef.current?.getTracks().forEach((t) => t.stop());
-    void meterCtxRef.current?.close();
+    meterRef.current?.disconnect();
     timerRef.current = rafRef.current = null;
     streamRef.current = null;
-    meterCtxRef.current = null;
+    meterRef.current = null;
     setLevel(0);
   }, []);
 
@@ -57,11 +58,13 @@ export function useWavRecorder() {
     }
     streamRef.current = stream;
 
-    const meterCtx = new AudioContext();
-    meterCtxRef.current = meterCtx;
+    // Level meter on the shared context (phones cap how many contexts a page may open).
+    const meterCtx = getAudioContext();
     const analyser = meterCtx.createAnalyser();
     analyser.fftSize = 512;
-    meterCtx.createMediaStreamSource(stream).connect(analyser);
+    const meter = meterCtx.createMediaStreamSource(stream);
+    meter.connect(analyser);
+    meterRef.current = meter;
     const samples = new Uint8Array(analyser.fftSize);
     const tick = () => {
       analyser.getByteTimeDomainData(samples);

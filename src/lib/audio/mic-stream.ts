@@ -1,5 +1,7 @@
 "use client";
 
+import { ensureWorklet, getAudioContext } from "./audio-context";
+
 /**
  * Streams the microphone as 16 kHz mono 16-bit PCM in ~100 ms chunks, the
  * input format of the Gemini Live API.
@@ -27,6 +29,7 @@ export class MicStream {
   private ctx: AudioContext | null = null;
   private stream: MediaStream | null = null;
   private node: AudioWorkletNode | null = null;
+  private source: MediaStreamAudioSourceNode | null = null;
   private pending: number[] = [];
   private phase = 0;
 
@@ -39,24 +42,22 @@ export class MicStream {
     this.stream = await navigator.mediaDevices.getUserMedia({
       audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     });
-    this.ctx = new AudioContext();
-    const url = URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" }));
-    try {
-      await this.ctx.audioWorklet.addModule(url);
-    } finally {
-      URL.revokeObjectURL(url);
-    }
+    // The shared context: on iOS a context created outside a tap stays suspended and hears nothing.
+    this.ctx = getAudioContext();
+    await ensureWorklet(this.ctx, "mic-tap", WORKLET);
     this.node = new AudioWorkletNode(this.ctx, "mic-tap");
     this.node.port.onmessage = (e: MessageEvent<Float32Array>) => this.onFrame(e.data);
-    this.ctx.createMediaStreamSource(this.stream).connect(this.node);
+    this.source = this.ctx.createMediaStreamSource(this.stream);
+    this.source.connect(this.node);
   }
 
   stop() {
     this.node?.port.close();
+    this.source?.disconnect();
     this.node?.disconnect();
     this.stream?.getTracks().forEach((t) => t.stop());
-    void this.ctx?.close();
     this.node = null;
+    this.source = null;
     this.stream = null;
     this.ctx = null;
   }

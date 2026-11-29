@@ -1,3 +1,5 @@
+import { getAudioContext } from "./audio-context";
+
 const TARGET_RATE = 16_000;
 
 /**
@@ -5,20 +7,16 @@ const TARGET_RATE = 16_000;
  * into 16 kHz mono 16-bit WAV, a format every speech API accepts.
  */
 export async function toWav16k(recording: Blob): Promise<Blob> {
-  const ctx = new AudioContext();
-  try {
-    const decoded = await ctx.decodeAudioData(await recording.arrayBuffer());
-    const frames = Math.max(1, Math.ceil(decoded.duration * TARGET_RATE));
-    const offline = new OfflineAudioContext(1, frames, TARGET_RATE);
-    const source = offline.createBufferSource();
-    source.buffer = decoded;
-    source.connect(offline.destination);
-    source.start();
-    const rendered = await offline.startRendering();
-    return encodeWav(rendered.getChannelData(0), TARGET_RATE);
-  } finally {
-    void ctx.close();
-  }
+  // Decoding on the shared context: phones limit how many contexts a page may open.
+  const decoded = await getAudioContext().decodeAudioData(await recording.arrayBuffer());
+  const frames = Math.max(1, Math.ceil(decoded.duration * TARGET_RATE));
+  const offline = new OfflineAudioContext(1, frames, TARGET_RATE);
+  const source = offline.createBufferSource();
+  source.buffer = decoded;
+  source.connect(offline.destination);
+  source.start();
+  const rendered = await offline.startRendering();
+  return encodeWav(rendered.getChannelData(0), TARGET_RATE);
 }
 
 /** Raw microphone PCM (any sample rate) → 16 kHz mono 16-bit WAV. */

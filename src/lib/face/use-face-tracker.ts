@@ -2,6 +2,7 @@
 
 import type { FaceLandmarker, FaceLandmarkerResult } from "@mediapipe/tasks-vision";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { getAudioContext, unlockAudio } from "@/lib/audio/audio-context";
 import type { Blendshapes } from "./scoring";
 
 export type TrackerStatus = "idle" | "loading" | "ready" | "error";
@@ -140,14 +141,10 @@ export function useFaceTracker(onFrame: FrameHandler) {
 
 /** Short confirmation tone, so the patient knows a repetition counted even with eyes closed. */
 export function useBeep() {
-  const ctxRef = useRef<AudioContext | null>(null);
-  const unlock = useCallback(() => {
-    ctxRef.current ??= new AudioContext();
-    void ctxRef.current.resume();
-  }, []);
+  // Call from the tap that starts the session, so iOS lets the tones play later.
+  const unlock = useCallback(() => unlockAudio(), []);
   const beep = useCallback((frequency = 880, ms = 160) => {
-    const ctx = ctxRef.current;
-    if (!ctx) return;
+    const ctx = getAudioContext();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.frequency.value = frequency;
@@ -158,6 +155,5 @@ export function useBeep() {
     osc.start();
     osc.stop(ctx.currentTime + ms / 1000 + 0.05);
   }, []);
-  useEffect(() => () => void ctxRef.current?.close(), []);
   return { unlock, beep };
 }
